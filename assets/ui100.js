@@ -1038,12 +1038,12 @@
     id: 11,
     title: "聊天背景水印状态呼吸律动",
     css: [
-      '@keyframes xn-wm-breathe{0%,100%{transform:scale(.985);opacity:var(--xn-wm-base,.16)}50%{transform:scale(1.015);opacity:calc(var(--xn-wm-base,.16) + .05)}}',
-      '@keyframes xn-wm-pulse{0%,100%{transform:scale(.98);opacity:calc(var(--xn-wm-base,.16) - .02)}50%{transform:scale(1.02);opacity:calc(var(--xn-wm-base,.16) + .08)}}',
+      '@keyframes xn-wm-breathe{0%,100%{transform:translateX(-50%) scale(.985);opacity:var(--xn-wm-base,.16)}50%{transform:translateX(-50%) scale(1.015);opacity:calc(var(--xn-wm-base,.16) + .05)}}',
+      '@keyframes xn-wm-pulse{0%,100%{transform:translateX(-50%) scale(.98);opacity:calc(var(--xn-wm-base,.16) - .02)}50%{transform:translateX(-50%) scale(1.02);opacity:calc(var(--xn-wm-base,.16) + .08)}}',
       '#view-chat .xn-watermark{transition:filter .4s var(--ease,ease),opacity .4s var(--ease,ease);will-change:transform,opacity;animation:xn-wm-breathe 6s var(--ease,ease) infinite;transform-origin:50% 50%}',
       '#view-chat .xn-watermark.xn-wm-sending{animation:xn-wm-pulse 2.4s var(--ease,ease) infinite}',
       '#view-chat .xn-watermark.xn-wm-streaming{filter:brightness(1.12) saturate(1.05)}',
-      '#view-chat .xn-watermark.xn-wm-still{animation:none;transform:none;opacity:var(--xn-wm-base,.16)}'
+      '#view-chat .xn-watermark.xn-wm-still{animation:none;transform:translateX(-50%);opacity:var(--xn-wm-base,.16)}'
     ].join('\n'),
     init: function (ctx) {
       if (!ctx) return;
@@ -2625,7 +2625,7 @@
       '.msg .reasoning[data-xn-collapsed="1"] .xn-reason-head{opacity:.85;}',
       '@keyframes xn-reason-sweep{0%{transform:translateX(-120%);}100%{transform:translateX(320%);}}',
       '@keyframes xn-reason-pulse{0%,100%{transform:scale(1);opacity:.6;}50%{transform:scale(1.6);opacity:1;}}',
-      '@media (prefers-reduced-motion:reduce){.msg .xn-reason-head::after{display:none;}'
+      '@media (prefers-reduced-motion:reduce){.msg .xn-reason-head::after{display:none;}}'
     ].join(''),
     init: function (ctx) {
       if (!ctx || typeof ctx.$ !== 'function' || typeof ctx.$$ !== 'function') return;
