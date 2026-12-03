@@ -72,6 +72,8 @@ const FILES = [
   'assets/plugins/manifest.js',
   'assets/plugins/view-plugins.js',
   'assets/plugins/export-session.js',
+  'assets/ui100.js',
+  'assets/ui100.css',
   'README.md',
   'assets/changelog.js',
   'assets/changelog.archive.js',

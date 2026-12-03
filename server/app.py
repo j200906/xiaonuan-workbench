@@ -534,6 +534,8 @@ EDITABLE = [
     "assets/lib/memory-ext.js",
     "assets/lib/proactive.js",
     "assets/lib/dashboard.js",
+    "assets/ui100.js",
+    "assets/ui100.css",
 ]
 VERSION_FILE = "assets/version.js"
 CHANGELOG_FILE = "assets/changelog.js"

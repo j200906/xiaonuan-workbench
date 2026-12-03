@@ -51,7 +51,9 @@ const EDITABLE = [
   'assets/plugins/view-chat.js',
   'assets/plugins/manifest.js',
   'assets/plugins/view-plugins.js',
-  'assets/plugins/export-session.js'
+  'assets/plugins/export-session.js',
+  'assets/ui100.css',
+  'assets/ui100.js'
 ];
 
 const VERSION_FILE = 'assets/version.js';
