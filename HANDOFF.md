@@ -219,7 +219,7 @@ http://127.0.0.1:8788/
 
 [https://ai-workspace-dg7.pages.dev/](https://ai-workspace-dg7.pages.dev/)
 
-2026-12-25 本轮已发布到生产分支 `main`，对应[部署版本 0b9550fa](https://0b9550fa.ai-workspace-dg7.pages.dev/)。GitHub 交付提交为 `e8f62e4`，功能分支为 `codex/ai-workspace-agent-ui`。稳定域名的 9 个静态资源与本地构建逐字节一致，线上首页返回 200，`/api/config` 返回的共享模型列表为空。正式域名浏览器验收通过了原生小暖的记忆保存、回忆、刷新、修改、遗忘和移动端检查。未修改站点密钥或模型设置，未调用付费接口。
+2026-12-25 本轮已发布到生产分支 `main`，对应[部署版本 0b9550fa](https://0b9550fa.ai-workspace-dg7.pages.dev/)。GitHub `main` 与功能分支 `codex/ai-workspace-agent-ui` 已同步到 `db82d65`。稳定域名的 9 个静态资源与本地构建逐字节一致，线上首页返回 200，`/api/config` 返回的共享模型列表为空。正式域名浏览器验收通过了原生小暖的记忆保存、回忆、刷新、修改、遗忘和移动端检查。未修改站点密钥或模型设置，未调用付费接口。
 
 下次发布可在项目目录运行以下命令。
 
