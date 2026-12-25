@@ -219,7 +219,7 @@ http://127.0.0.1:8788/
 
 [https://ai-workspace-dg7.pages.dev/](https://ai-workspace-dg7.pages.dev/)
 
-2026-12-25 已发布到生产分支 `main`，对应[部署版本 6aef4061](https://6aef4061.ai-workspace-dg7.pages.dev/)。稳定域名的 9 个静态资源与本地构建逐字节一致，线上首页返回 200，`/api/config` 返回的共享模型列表为空。正式域名浏览器验收通过了原生小暖的记忆保存、回忆、刷新、修改、遗忘和移动端检查。未修改站点密钥或模型设置，未调用付费接口。
+2026-12-25 本轮已发布到生产分支 `main`，对应[部署版本 0b9550fa](https://0b9550fa.ai-workspace-dg7.pages.dev/)。GitHub 交付提交为 `e8f62e4`，功能分支为 `codex/ai-workspace-agent-ui`。稳定域名的 9 个静态资源与本地构建逐字节一致，线上首页返回 200，`/api/config` 返回的共享模型列表为空。正式域名浏览器验收通过了原生小暖的记忆保存、回忆、刷新、修改、遗忘和移动端检查。未修改站点密钥或模型设置，未调用付费接口。
 
 下次发布可在项目目录运行以下命令。
 
@@ -252,7 +252,7 @@ npm.cmd run deploy:pages
 
 ### 基线与本轮结论
 
-2026-12-25 评审时，分支为 `codex/ai-workspace-agent-ui`，HEAD 为 `3dbc35a`，另有未提交改动。评审期间首页、侧栏、草稿切换和相关用例有并行更新。交接时已核对验证记录中的 73 个源码、测试、脚本和配置文件，均与被测版本一致。仅检出 HEAD 无法重现这份工作树。接手先运行 `git status --short --branch` 和 `git diff --stat`，另查未跟踪的 `tests/home.browser.cjs`，保留已有改动。
+2026-12-25 评审时，分支为 `codex/ai-workspace-agent-ui`，基线为 `3dbc35a`，另有未提交改动。本轮已将界面与交接记录提交为 `e8f62e4` 并推送到 GitHub。评审期间首页、侧栏、草稿切换和相关用例有并行更新。交接时已核对验证记录中的 73 个源码、测试、脚本和配置文件，均与被测版本一致。仅检出 HEAD 无法重现这份工作树。接手先运行 `git status --short --branch` 和 `git diff --stat`，另查未跟踪的 `tests/home.browser.cjs`，保留已有改动。
 
 **首页反馈已在本地验证。** 直接打开和刷新显示普通首页，时间、日期和星期在输入框上方居中。选中小暖后才出现小暖侧栏入口和欢迎区，退出后恢复时钟。涉及 `src/main.tsx`、`src/Home.tsx`、`src/Sidebar.tsx` 及对应样式。首页专项复测覆盖 11 种视口。较早构建有一次草稿断言失败，单独和整套复测均通过，原因未确定。旧首页测试等待已移除按钮的问题已随测试更新消失。
 
