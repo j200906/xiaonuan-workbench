@@ -1,232 +1,137 @@
-# 小暖
+# AI 工作台
 
-一个可以对话、记笔记、收反馈、自己改自己的学习工作台。
+一个中文单页对话工作台。默认使用灰蓝远山背景，首页显示本机时间和日期，进入对话后收起时钟。电脑左侧常驻「新对话、历史、项目、归档、设置」，手机点左上角打开侧边栏。宽屏展开分区后可以继续聊天。
 
-- 线上（带后端）：<https://xiaonuan-app.pages.dev>
-- 静态站（GitHub Pages）：<https://j200906.github.io/xiaonuan-workbench/>
-- 仓库：<https://github.com/j200906/xiaonuan-workbench>
-- Windows 桌面版：<https://github.com/j200906/xiaonuan-workbench/releases/latest>
+## 使用小暖 6.0
 
-<!-- XN:VERSION -->
-当前版本 **v3.4.1**
-<!-- /XN:VERSION -->
+在首页点输入框下方的「技能与智能体」，选择「智能体 → 小暖」，或直接输入 `/小暖 记住我每天可以复习20分钟` 并发送。接着问「你还记得复习时间吗？」。小暖现在以内置的原生 JavaScript 路径运行，不会下载 Python 或启动独立 Worker。旧版 SQLite 数据迁移只在检测到旧数据时按需加载兼容模块。
 
-<!-- XN:RECENT -->
-- **v1.5.9** 主页更干净
-- **v1.5.8** 并入自迭代批次（AUDIT #61–#100）
-- **v1.5.5** 令牌只留内存，离开即清空
-- **v1.5.4** 反馈输入加长度硬上限
-- **v1.5.3** 修更新日志对比漏版本
-- **v1.5.2** 网关地址每次下发都生效
-- **v1.5.1** 本地版能用了：人格可见、网关直连、迭代写本地
-<!-- /XN:RECENT -->
+点击「小暖」可以查看和更正记忆、管理约定、暂停参考或清除小暖数据。面板包含情绪感知、最近关注、记忆、关系、目标与提醒、小暖的自我、对话与表达七个脑区。回到首页时可以继续最近一段未归档的小暖对话。记忆和提醒保存在本浏览器内，同一站点的不同项目和模型共用。关闭网页期间不会发出系统通知。
 
----
+面板里的「用模型复盘」需要手动发起，发送前可以逐轮选择在线对话摘录，模型建议要核对后才会写入本机库。
 
-## 它是什么
+记事和查提醒无需配置模型。需要制定计划时，在「设置 → 模型」保存模型后发送 `/小暖 /计划 帮我安排复习`。点击图层图标可以预览将发给模型的内容。移除技能和附件后可以继续日常聊天。更多操作和数据范围见[小暖使用说明](XIAONUAN.md)。
 
-打开就是对话：左边是会话，中间是聊天，另外几页放今日目标、专注计时、笔记和反馈箱。
-聊天记录、笔记、目标、计时都存在浏览器本机；换设备不同步，清缓存会丢，重要内容请导出。
+## 更新已上线的工作台
 
-小暖的人设、三种说话方式、情绪护栏来自 `xiaonuan_v5.8.py` 的对齐版本：
-不装懂、不编记忆、不说"我永远爱你"这种兑现不了的承诺。
+生产地址为 [ai-workspace-dg7.pages.dev](https://ai-workspace-dg7.pages.dev/)。Cloudflare Pages 项目名为 `ai-workspace`，生产分支为 `main`。更新这个站点时，直接在项目目录中运行以下命令。
 
-## 三种用法
-
-### 1. 直接用线上版
-
-<https://xiaonuan-app.pages.dev>
-
-服务器没配 Key 时，云端自带一个 GLM-4.7-Flash 兜底；想要更好的模型，在「设置 → 模型」填自己的 Key。
-
-### 2. 本机跑（带后端、可自迭代）
-
-Windows 双击 **`start-local.bat`**；macOS / Linux 跑 **`./start-local.sh`**。
-
-它会：
-
-- 问你一次本机管理密码（只存在本次进程）
-- 把模型接到本机 magpie 网关 `http://127.0.0.1:3425/v1`
-- 启动后端并自动打开 `http://127.0.0.1:8080`
-
-也可以用 `.env` / 环境变量自己起：
-
-```bash
-XN_ADMIN_PASSWORD=你的密码 \
-XN_BASE=http://127.0.0.1:3425/v1 \
-XN_MODEL=marvis/deepseek-v4-1-flash-261017 \
-XN_GATEWAY_BASE=http://127.0.0.1:3425/v1 \
-XN_GATEWAY_MODEL=marvis/deepseek-v4-1-flash-261017 \
-python server/app.py --port 8080
+```powershell
+npm.cmd run deploy:pages
 ```
 
-本机 3425 网关不需要 Key；浏览器不能直连它（没有 CORS），所以必须经过这个本地后端。
-本地模式的迭代会直接改工作区，改前自动备份到 `data/backups/`，不需要 GitHub Token。
+命令会依次执行测试、构建和上传。前两步通过后，Wrangler 使用本机登录状态将 `dist` 发布到上述公网地址。发布包包含工作台脚本、样式、Worker 和 `sql.js` 许可声明，不包含 Python、Pyodide 或独立小暖运行库。不要将私人数据库或个人配置放入发布目录。只想在本地验证时，运行 `npm test` 和 `npm run test:browser` 即可。
 
-### 3. Windows 桌面版
+如果更换电脑，请先运行 `npm ci` 安装依赖，再用 `npx wrangler login` 在浏览器中授权并确认账号。切勿把登录信息写入源码、命令参数或 `public` 目录。首次发布未配置共享模型，访客可在侧栏「设置 → 模型」中选择「个人直连」。
 
-从 [Releases](https://github.com/j200906/xiaonuan-workbench/releases/latest) 下载 `XiaoNuan.exe`，双击即用。
-数据在 `%APPDATA%\xiaonuan`。自己打包：
+## 在其他 Cloudflare Pages 项目中手动上传
 
-```bash
-python -m pip install pyinstaller
-python build_exe.py
-```
+1. 进入 Cloudflare 控制台的 Workers & Pages，创建 Pages 应用，选择直接上传。
+2. 上传 `output/cloudflare-pages.zip`。压缩包根目录应直接包含 `index.html`、`_worker.js`、`_headers`、`_routes.json` 和静态资源。请勿上传源码包或整个开发目录。
+3. 部署完成后打开分配的域名。个人直连可直接在界面中配置。若要由站点保管模型密钥，继续完成下方的站点代理配置。
+4. 修改站点环境变量或机密后，在对应的预览或生产环境重新部署。已有直接上传项目可以再次上传同一份构建包。
 
-## 插件
+该项目使用 Pages 高级模式，`_worker.js` 是完整的 ES 模块。只有 `/api/*` 进入 Worker。页面样式、图标、脚本和背景均随包提供。
 
-小暖的能力可以像插件一样「一行挂上去」：一个普通对象、一个 `id`，宿主负责挂载、卸载和开关。
-内置示例是「导出当前会话」，设置页的「插件」卡随时可以关掉再打开；视图和按钮都能做成插件。
-完整契约（字段表、`ctx`、错误隔离、迁移步骤）见 [docs/PLUGINS.md](docs/PLUGINS.md)。
+Cloudflare 官方文档提供了[直接上传方式](https://developers.cloudflare.com/pages/get-started/direct-upload/)、[高级模式](https://developers.cloudflare.com/pages/functions/advanced-mode/)、[环境变量与机密](https://developers.cloudflare.com/pages/functions/bindings/)和[路由配置](https://developers.cloudflare.com/pages/functions/routing/)的具体说明。
 
-## 目录
+## 接入自己的模型
 
-```text
-index.html                 唯一页面（脚本全部 defer）
-assets/
-  lib/util.js              DOM / 格式化 / 提示队列 / 事件总线
-  lib/store.js             xn.v2.* 存储、旧键迁移、配额剪枝、坏数据备份
-  lib/i18n.js              中英文案与 data-i18n
-  lib/md.js                Markdown：代码块、表格、嵌套列表、链接白名单
-  lib/models.js            模型与服务商的唯一来源
-  lib/api.js               请求、流式解析、超时/重试、上下文裁剪
-  lib/patch.js             补丁校验（浏览器与 Node 共用）
-  app.core.js              状态、路由、会话、发送、管理模式
-  views.study.js           目标 / 计时 / 笔记
-  views.feedback.js        反馈箱
-  views.settings.js        外观 / 导航 / 人设 / 模型 / 管理
-  views.changelog.js       更新日志
-  iterate.js               自迭代界面（云端优先）
-  persona.js emotion.js memory.js tools.js
-server/app.py              本地后端（标准库，零依赖）
-cloudflare/
-  worker.js                边缘路由（Pages Functions / Workers）
-  shared.js                白名单、限流、令牌、SSRF、安全响应头
-  rules.js                 服务端补丁校验
-  iterate.js               云端自迭代：一次提交 + 打 tag
-  deploy_pages.mjs         Pages 一键部署
-tests/                     单元、冒烟、无头浏览器 UI 检查
-```
+支持 OpenAI Chat Completions 兼容接口，支持 SSE 文本流和普通 JSON 文本回复。模型需接受 `messages`、`model` 和 `stream`。只支持其他协议的原生端点需要兼容网关。
 
-## 自迭代怎么跑
+### 个人直连
 
-「设置 → 管理模式」输入管理密码即可解锁。侧栏的「迭代」入口始终可见，「迭代」页本身也不用解锁就能直接打开；解锁只决定它能不能真写：未解锁的请求只跑试运行——云端落 `XN_PUBLIC_ITERATE_BRANCH`（默认 `iterate/public`）试跑分支，本地只出方案不写文件。
+在侧栏打开「设置 → 模型」，选择「个人直连」。填写服务商提供的 API 基础地址、模型 ID 和 API Key。可用英文逗号或中文逗号分隔多个模型。无需鉴权的本机服务可将密钥留空。
 
-流程：
+- 地址示例为 `https://api.openai.com/v1`，应用会自动补上 `/chat/completions`。也可以直接填完整地址。不要将密钥放在 URL 内。
+- 点击「测试连接」会用当前模型发一条简短消息，服务商可能计费。测试成功后点击「保存设置」。
+- 直连请求从浏览器发往所填服务。只使用可信地址。接口必须允许当前网站来源跨域访问，并允许 `Content-Type` 和 `Authorization` 请求头。
+- 本机调试可以使用 `http://localhost:端口/v1` 或 `http://127.0.0.1:端口/v1`。浏览器可能要求本地网络权限。其他地址需使用 HTTPS。
+- 如果接口不支持流式返回，可在「设置 → 回复」中关闭「流式回复」。此处也可以编辑自定义系统提示词。
 
-1. 读云端反馈（KV）或本机 `data/feedback.jsonl`
-2. 把反馈 + 代码结构交给模型，出一个方案
-3. 校验：find 必须唯一、括号配平（忽略字符串/注释）、禁止 `eval` 等写法、重复定义检测
-4. 改版本号（patch/minor/major）、更新日志（最近 12 条 + 归档）、README
-5. 云端用 Git Data API **一次提交**；然后打 `vX.Y.Z` tag
-6. GitHub Actions 在 tag 上打 exe，成功后才创建/更新 Release
+### 站点代理
 
-安全边界：
+适合把 API Key 保存在 Cloudflare，或服务商没有为浏览器开放跨域请求的情况。在 Pages 项目设置中的 Variables and Secrets 配置下表四项。预览和生产环境分别设置。
 
-- 发布仓库锁在服务器（`XN_REPO_OWNER` / `XN_REPO_NAME`），客户端传什么都不认
-- 管理密码只在 `/api/admin/verify` 用一次，换 12 小时 HMAC 令牌；前端不存密码
-- GitHub Token 只在服务端（`XN_GH_TOKEN`），浏览器不持有、也没有输入框
-- 自迭代模型优先用你在模型条里选的服务商；选「自迭代模型（本机网关）」时走服务器下发的网关地址，网关不可用会自动回落成「跟随模型条」
-- 网关下发：`/api/config` 只在地址有效时才带 `gateway`（空地址 / 解析不出 / 非 http(s) 就整块不带，前端按「服务器未配置」处理）；`gateway.stale` 标出临时隧道（`*.trycloudflare.com`），`gateway.reachableHint` 只有服务器设了 `XN_GATEWAY_VERIFIED=1` 才是 true——没标的地址前端不默认选它
+| 名称 | 类型 | 内容 |
+| --- | --- | --- |
+| `AI_BASE_URL` | 普通环境变量 | 可信服务商的最终 HTTPS 基础地址，例如 `https://api.openai.com/v1` |
+| `AI_MODELS` | 普通环境变量 | 允许使用的模型 ID，由服务商提供，多个模型用英文逗号分隔 |
+| `AI_API_KEY` | Secret | 上游服务的 API 密钥 |
+| `ACCESS_PASSWORD` | Secret | 自行设置的长随机访问口令，与 API 密钥分开 |
 
-## 长期记忆（海马体）
+重新部署后打开「设置 → 模型 → 站点代理」，选模型并输入访问口令，测试并保存。缺少任何一项时代理保持关闭。可打开站点的 `/api/config` 查看模型列表，未就绪时返回空列表。站点只向配置的地址发请求，不跟随重定向。
 
-页面里的 `assets/memory.js` 记的是「小暖记得你说过什么」，存在你这台设备的浏览器里；
-开发侧另有 [海马体](docs/HIPPOCAMPUS.md)：把工作区里每一次对话和工具调用的**原话**落盘，
-按线索召回、要证据给原文。它让我们改小暖时不用从零回忆「上次为什么这么定」。
+访问口令只限制代理调用，页面和模型名称可公开访问。口令持有人可以使用站点的模型额度。面向团队开放前，请按需配置独立身份验证、访问限制及供应商额度。不要把机密放入前端源码、`VITE_*` 变量、压缩包或 Git 仓库。
 
-安装与配置见 [docs/HIPPOCAMPUS.md](docs/HIPPOCAMPUS.md)。要点只有一个：
-`~/.dsh/hippocampus/config.json` 的 `workspaces` 必须写出本仓库所在工作区的**绝对路径**，
-否则插件装了也不生效（默认空数组 = 全关）。
+## 使用技能
 
-## 安全模型
+在消息开头输入 `/` 或 `／`，即可搜索和挑选技能。支持方向键、Enter、Tab、Esc 和鼠标操作。也可直接输入 `/写作 给客户写一封简短的交付邮件`。技能作为系统指令提交，用户正文保留原样。
 
-| 面 | 做法 |
+| 命令 | 用途 |
 | --- | --- |
-| 管理密码 | 服务端常量时间比较，换 HMAC 令牌；前端不硬编码 |
-| 聊天代理 | 30 次/分钟/IP，请求体 256KB 上限；服务端 Key 只允许白名单模型 |
-| 搜索 / 抓网页 | 同源 + 浏览器同站校验 + 限流；结果缓存 10 分钟 |
-| SSRF | 解析 IP 字面量（含 `0x7f`、十进制、缩写），DoH 校验解析结果，重定向逐跳复核 |
-| 反馈 | 5 次/分钟/IP，字段截断，IP 只存哈希 |
-| 自迭代 | 管理员令牌 + 3 次/小时/IP + 512KB 上限 + 单提交 |
-| 响应头 | CSP、X-Frame-Options、Referrer-Policy、Permissions-Policy、COOP |
-| 本机存储 | `xn.v2.*`，坏数据备份后重置，配额满先剪枝再提示 |
-| Key | 默认只进 sessionStorage；勾「记住」才写 localStorage |
-| 隧道钥匙 | 默认写到用户目录（`%APPDATA%\xiaonuan\tunnel-key.txt`），不再进仓库 |
+| `/写作` | 按读者、体裁和目的写成稿 |
+| `/翻译` | 根据指定目标语言翻译，保留术语和格式 |
+| `/总结` | 提取结论、依据、限制和待办 |
+| `/编程` | 定位问题、给出实现和验证办法 |
+| `/创意` | 比较多个方案及验证成本 |
+| `/润色` | 保留原意，精简并调整语气 |
+| `/纪要` | 提取会议决策、负责人、时间和待确认项 |
+| `/计划` | 拆分里程碑、依赖、验收与第一步 |
 
-## 网页抓取（`/api/fetch`）
+技能在当前对话持续生效。点击标签的关闭按钮或在空输入框按退格可移除，新对话会重置。斜杠菜单底部可以添加自定义技能，使用名称旁的铅笔可编辑或删除。内置预设集中在 `src/skills.js`。
 
-模型的「读网页」工具走 `GET /api/fetch?url=<URL 编码的地址>&offset=<从第几个字符开始>`：
+## 项目、对话和数据
 
-- 单次最多返回 12000 字（`assets/tools.js` 的 `FETCH_LIMIT`）；长文靠 `offset` 分段读，别一次拉整页
-- 响应里 `offset` 是本次起点、`nextOffset` 是下一段起点、`total` 是全文总长、`truncated` 表示后面还有没读完的部分
-- `offset` 超出总长时返回空 `text` 且 `truncated: false`，不报错
-- 边界：同源校验（Worker 还对浏览器请求加同站校验）、10 次/分钟/IP；只认 http(s)，内网地址一律拒绝
+- Enter 发送，Shift + Enter 换行。点击上箭头发送，生成期间可点击方块停止，也可重新生成最后一次回复。
+- 「深入分析」在系统消息中加入分析要求，提示模型说明结论、依据和操作步骤。它不切换供应商专属推理参数，也不表示开启了联网搜索。
+- 回形针支持最多 5 个 UTF-8 文本文件，例如 TXT、Markdown、CSV、JSON 和代码文件。每个文件上限为 200 KB、5.5 万字符，单条消息连同附件正文不超过 6 万字符。支持拖拽、粘贴和多选上传。PDF、Office 文档和图片需要先转成文本。
+- 用户消息支持编辑。编辑后会移除该消息之后的旧回复并重新生成。每条消息都可以创建独立分支，分支会保留到当前消息为止，原对话不受影响。
+- 点击输入框或历史问题中的文件名，可预览、排除或重新纳入单个附件。排除状态会随对话保存。新请求会跳过该附件的名称和正文，旧回复引用过的文字仍可能出现在历史消息中。
+- 发送前点击输入框里的「上下文」图标，可逐条展开查看系统提示词、消息、附件正文和字符用量。先给新问题留出空间，再优先带上固定内容和最近的消息。上限为 61 条对话消息，连同系统提示词合计最多 10 万字符。模型实际窗口可能更小。
+- 已有对话可在预览面板开启「自动摘录较早消息」。超出容量且有空间时，本机从未完整带入的历史中取最多 10 条消息的开头，作为一条用户消息发送。该功能默认关闭，不额外请求模型，也不会摘录已排除的消息或附件正文。
+- 助手回复会显示本轮耗时和服务返回的 token 用量。部分兼容接口不会返回用量，这时只显示可用信息。
+- 「历史」按置顶和时间分组，按项目筛选或搜索标题、标签、正文、工件名称和附件名。点对话右侧「···」可以置顶、改名、编辑标签、移动、归档、导出 Markdown 或删除。归档对话单独放在「归档」里。搜索时可以带着关键词切换到另一组匹配结果。
+- 在同一次打开的页面中，历史和归档分别保留搜索词、项目筛选和滚动位置。电脑打开历史后可直接打字搜索。在搜索框按 Esc 先清空关键词，再按一次收起侧栏。打开「···」或编辑框时，Esc 先退出当前操作。
+- 窗口宽度达到 1080 像素时可以一边聊天一边查历史。回复完成后，光标会留在正在使用的侧栏输入框里。展开侧栏时，如果你在读最新回复，会继续看到结尾。如果已向上翻阅旧消息，则会保留阅读位置。
+- 「项目」用于新建项目、修改规则、管理项目和导入单个项目。点项目名会打开这个项目的历史列表，此时点侧栏「新对话」会在此项目下开始对话。删除项目后，原对话移回未归类，归档状态不变。
+- 项目可以保存一段项目规则。归入该项目的对话会在请求时自动带上项目规则，适合固定输出语言、角色、格式或代码约定。
+- 在「项目」里点项目右侧「··· → 导出项目」。文件包含项目规则、归档及未归档对话、标签、工件版本和附件正文。选择「导入项目」后确认会新增项目，同名自动加副本标记。全局技能库保持原样，消息中使用过的技能提示词仍随消息保存。
+- 在「设置 → 数据」里点「导出备份」可以导出全部项目、对话、工件、附件和自定义技能。用「恢复备份」恢复全量 JSON 时，页面会先显示将恢复的数量，点击「确认替换」后会覆盖本机对话、项目和技能。两种备份均不包含模型配置、会话密钥或小暖的独立记忆库。清空历史记录也在「数据」页，需要单独确认。请妥善保管文件，分享前检查正文和附件。
+- 输入草稿会按当前对话自动保存。刷新页面或切换回对话时，会恢复文字和技能选择。附件不会进入草稿记录，发送后会清理草稿。
+- 助手回复下方的下载图标可直接保存 Markdown。「存为工件」可以选择完整回复或其中一个代码块，支持 Markdown、JSON、CSV、Python 等格式。保存后从对话右上角的文件图标打开「对话工件」，可切换文件、预览、编辑、下载或删除。选中历史版本再点「保存新版本」，就能恢复旧内容并保留中间版本。
+- 工件保存在所属对话中，支持按文件名搜索。删除对话会一并删除其中的工件。分支只复制来源位于分支点及之前的工件。工件修改不会回写聊天消息，也不会自动发给模型。代码仅显示为文本。
+- API Key 和口令只保存在当前标签页的会话存储中。浏览器恢复会话时可能一同恢复。清除站点数据可移除本机记录。
+- 模型地址、模型名称、自定义提示词、壁纸和草稿保存在该浏览器的轻量本地存储中。完整项目、对话、消息和附件正文优先保存在 IndexedDB，浏览器不支持或写入失败时回退到轻量本地存储。数据未做加密，也不跨设备同步，请避免在共享设备处理敏感信息。单个 Markdown 导出包含附件名称，不包含附件原文或密钥配置。JSON 备份会包含附件正文，请妥善保管备份文件。
+- 旧版 `workspace.v1.chats` 和 `workspace.v1.workspaces` 会在首次成功迁移后清理。数据库无法写入时，对话与项目合并保存到 `workspace.v1.fallback`。数据库恢复后，下次打开页面会将这份数据写回。若两种存储均不可用，请在关闭页面前导出备份。
+- 站点没有云端对话数据库。模型服务商会收到调用时发送的内容，适用其数据处理规则。
 
-## 环境变量
+## 从源码开发
 
-复制 `.env.example` 成 `.env`。本地后端和 `deploy_pages.mjs` 都会读。
+使用 Node.js 22.13+ 或 24。在项目根目录运行以下命令。
 
-| 变量 | 作用 |
+```sh
+npm ci
+npm test
+npm run build
+npm run preview
+```
+
+打开 [本地预览](http://127.0.0.1:8788/)。首次启动本地站点代理前，将 `.dev.vars.example` 复制成 `.dev.vars` 并在本机填写。此文件不会被打包。
+
+| 命令 | 功能 |
 | --- | --- |
-| `XN_BASE` / `XN_MODEL` | 上游模型地址与默认模型 |
-| `XN_API_KEY` | 服务器自己的模型 Key（可选） |
-| `XN_ALLOWED_MODELS` | 服务端 Key 允许的模型，逗号分隔 |
-| `XN_ADMIN_PASSWORD` | 管理密码 |
-| `XN_ADMIN_SECRET` | 令牌签名密钥（建议单独设随机串） |
-| `XN_ALLOWED_ORIGINS` | 额外允许的跨站来源；留空只允许同源 |
-| `XN_REPO_OWNER` / `XN_REPO_NAME` | 锁定的发布仓库 |
-| `XN_GH_TOKEN` | 服务器 GitHub Token（可选） |
-| `XN_EXTRA_HOSTS` | 额外允许的模型主机（如本机网关隧道域名） |
-| `XN_GATEWAY_BASE` / `XN_GATEWAY_MODEL` | 下发给前端的本机网关地址与模型 |
-| `XN_GATEWAY_VERIFIED` | 设 1 才把网关标成「已验证」（`/api/config` 的 `gateway.reachableHint`）；不设则地址照发但按未验证处理 |
-| `XN_ITER_MODEL` | 没有外部 Key 时，云端自迭代用的 Workers AI 模型 |
-| `XN_PUBLIC_ITERATE_BRANCH` | 未解锁时云端自迭代落的分支，默认 `iterate/public` |
-| `XN_DATA_DIR` | 本地反馈/备份目录 |
-| `XN_AUTO_COMMIT` | 本地自迭代成功后自动 `git commit`（默认 0） |
-| `XN_TUNNEL_KEY` | 本机网关出口代理的钥匙（优先于文件） |
+| `npm run dev` | 前端热更新，适合样式和个人直连调试 |
+| `npm test` | 接口、上下文、工件、备份、技能、Worker 及 Cloudflare 运行时测试 |
+| `npm run test:browser` | 在本机构建并用 Chromium 验证侧栏、设置、项目、工件、附件、上下文、存储恢复和小暖 |
+| `npm run test:preview -- xiaonuan` | 用现有构建复测原生小暖、旧数据迁移和模拟模型接口 |
+| `npm run test:live` | 发布后比对正式域名与现有构建，在独立浏览器中检查小暖，限制为本站 GET 请求 |
+| `npm run build` | TypeScript 检查，Vite 生产构建至 `dist` |
+| `npm run preview` | 用 Wrangler 本地运行已构建的页面和代理 |
+| `npm run package` | 构建、分别生成两个 ZIP，并解压逐文件校验 |
+| `npm run deploy` | 通过 Wrangler 发布至已授权的 Pages 项目，按提示选择项目 |
+| `npm run deploy:pages` | 测试、构建并更新 `ai-workspace` 项目的生产环境 |
 
-## 部署
+浏览器测试通过 npm 临时调用 `@playwright/cli`，首次执行可能需要联网下载工具。Windows 上优先使用已有的 Playwright Chromium，其他环境可设置 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 指向 Chromium 可执行文件。测试只使用模拟数据和本机模拟接口。截图放在 `output/playwright/`，不会加入部署包。
 
-### Cloudflare Pages（推荐）
-
-```bash
-cp .env.example .env      # 填 CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID / XN_*
-node cloudflare/deploy_pages.mjs
-```
-
-脚本会：组装 `index.html` + `assets` + Worker 模块 → 写环境变量与 KV → 给静态资源打内容哈希 → `wrangler pages deploy`。
-
-### GitHub Pages
-
-`main` 分支每次推送自动部署（`.github/workflows/pages.yml`），部署前会跑 `scripts/stamp.mjs` 给资源加内容哈希。
-
-### Docker / Render
-
-```bash
-docker build -t xiaonuan .
-docker run -p 8080:8080 -e XN_ADMIN_PASSWORD=... xiaonuan
-```
-
-`render.yaml` 已给出免费 Web 服务的配置。
-
-## 测试
-
-```bash
-npm test          # 单元：Markdown / 补丁规则 / SSRF / 版本一致性
-npm run smoke     # 起真后端 + 假模型，测接口、鉴权、SSRF、413、CORS
-npm run ui        # 起无头 Edge/Chrome，点完五个视图、发消息、解锁、反馈
-npm run check     # 语法 + 引用 + 关键控件 + 版本一致性
-node cloudflare/test.mjs   # Worker 路由与安全边界
-```
-
-CI（`.github/workflows/guard.yml`）在 push 和 PR 上都跑前四项；失败只回滚本次提交，不会 `reset --hard`。
-
-## 已知边界
-
-- 单页应用，没有构建步骤；文件拆分靠 `<script defer>`，不引入打包器。
-- 对话本地保存上限 30 个会话 × 60 条消息，超出会丢最旧的；重要的导出。
-- 联网搜索优先 DuckDuckGo，机房 IP 被挡时回退维基百科；结果会标明来源。
-- 云端自带模型只有一个 GLM-4.7-Flash，质量一般；认真用请填自己的 Key。
-- 自迭代能改前端与文档，不能改 `server/`、`cloudflare/`、`.github/`、`tests/`。
-- 真机多浏览器、真实服务商、长上下文仍需人工验；每次迭代结果里会写明"没验证什么"。
+使用 Git 集成时，若仓库根目录就是本项目，保持默认根目录。若位于子目录，根目录设为 `ai-workspace`。构建命令填 `npm run build`，输出目录填 `dist`。Node 版本可设为 24。上传包与 Git 集成两者选一种即可。

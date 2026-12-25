@@ -1,52 +1,14 @@
-# 运行时数据
-data/
-data-test*/
-*.jsonl
-*.bak
-
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-
-# 构建产物
-_site/
 node_modules/
-.pages/
-coverage/
-
-# 本地环境与编辑器
-.env
-.env.*
-# 示例文件要入库：clone 下来照着它建 .env
-!.env.example
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
-
-# 测试产物
-tests/report.json
-
-# 打包产物
 dist/
-build/
-*.spec
-
-# Cloudflare 构建产物
-cloudflare/public/
-cloudflare/.dry/
-cloudflare/.wrangler/
+output/
 .wrangler/
-cloudflare/.pages/
-cloudflare/.pages.zip
-.deploy-url.txt
-
-# 本地凭据，绝不入库
-.cf_token
-*.token
-
-# 隧道工具与本机密钥
-tools/*.exe
-tools/tunnel-token.txt
+.dev.vars*
+!.dev.vars.example
+.env*
+*.log
+.playwright-cli/
+.DS_Store
+__pycache__/
+tmp/
+*.db
+*.sqlite*

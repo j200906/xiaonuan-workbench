@@ -1,0 +1,176 @@
+async page => {
+  const root = new URL(page.url())
+  if (root.hostname !== "127.0.0.1") throw Error("限本机回归")
+  const context = await page.context().browser().newContext({viewport:{width:1180,height:768}})
+  const tab = await context.newPage()
+  tab.setDefaultTimeout(9000)
+  const input = tab.getByLabel("输入消息",{exact:true})
+  const button = name => tab.getByRole("button",{name,exact:true})
+  const answers = tab.locator(".message.assistant")
+  const errors = [], requests = []
+  let mode = "ok"
+  let release
+  const check = (ok,name) => {if (!ok) throw Error(name)}
+  const submit = async text => {await input.fill(text);await input.press("Enter")}
+  async function send(text) {
+    const index = await answers.count()
+    await submit(text)
+    await answers.nth(index).locator(".markdown").waitFor({timeout:26000})
+    await button("发送").waitFor()
+    return answers.last().locator(".markdown").innerText()
+  }
+  async function revision() {
+    return tab.evaluate(async () => {
+      const db = await new Promise(resolve => {
+        const r=indexedDB.open("ai-workspace-xiaonuan")
+        r.onsuccess=()=>resolve(r.result)
+      })
+      try {
+        return await new Promise(resolve => {
+          const r=db.transaction("library").objectStore("library").get("current")
+          r.onsuccess=()=>resolve(r.result?.version)
+        })
+      } finally {db.close()}
+    })
+  }
+  const setup = async () => {
+    await tab.goto(root.href)
+    await tab.evaluate(() => localStorage.setItem("workspace.v1.api",JSON.stringify({
+      mode:"direct",base:location.origin+"/v1",models:"moon",model:"moon",instruction:"",stream:true
+    })))
+    await tab.reload()
+  }
+  tab.on("pageerror",e => errors.push(e.message))
+  try {
+    await context.route("**/*",async route => {
+      const req = route.request(), url = new URL(req.url())
+      if (url.origin !== root.origin) { errors.push(url.hostname); return route.abort() }
+      if (url.pathname !== "/v1/chat/completions") return route.continue()
+      const body = req.postDataJSON()
+      requests.push(body.messages)
+      if (mode === "hold") await new Promise(resolve=>{release=resolve})
+      if (mode === "fail") return route.fulfill({status:503,body:""})
+      const line = {choices:[{delta:{content:"模型回复"+requests.length},finish_reason:"stop"}]}
+      return route.fulfill({contentType:"text/event-stream",body:"data: "+JSON.stringify(line)+"\n\ndata: [DONE]\n\n"})
+    })
+    await setup()
+    const commands=button("技能与智能体")
+    const icon=async (selector,label)=>{
+      check(await commands.count()===1 && !await button("选择智能体").count(),"工具栏有多个入口")
+      check(await commands.locator("svg").count()===1 && await commands.locator(selector).count()===1,label)
+    }
+    await icon(".lucide-slash","默认应显示 /")
+    await commands.click()
+    await button("技能").click()
+    await tab.getByRole("option",{name:/翻译/}).first().click()
+    await icon(".lucide-languages","只选翻译应显示翻译图标")
+    await commands.click()
+    await tab.getByRole("option",{name:/小暖/}).click()
+    await icon(".sun","组合选择应优先显示小暖")
+    check(await button("移除技能").count()===1,"选择小暖不应丢失技能")
+    await button("退出小暖").click()
+    await icon(".lucide-languages","退出小暖后应恢复技能图标")
+    await button("移除技能").click()
+    await icon(".lucide-slash","清除选择后应恢复 /")
+    await input.fill("/小暖 /计划 制定复习安排")
+    await icon(".sun","输入组合命令后应优先显示小暖")
+    await button("移除技能").click()
+    await icon(".sun","移除技能后应显示小暖")
+    await input.fill("")
+    await button("退出小暖").click()
+    await input.fill("保留在普通对话")
+    await button("技能与智能体").click()
+    await button("智能体").click()
+    await tab.getByRole("option",{name:/小暖/}).click()
+    check(await input.inputValue() === "保留在普通对话","点击菜单丢失原有正文")
+    await input.fill("还没发送的小暖草稿")
+    await button("退出小暖").click()
+    check(!await input.inputValue(),"未发送小暖内容混入普通草稿")
+    await input.fill("／小暖")
+    await input.press("Enter")
+    check(await input.inputValue() === "还没发送的小暖草稿","小暖首页草稿未恢复")
+    await input.fill("十分钟后提醒我看书")
+    await button("上下文预览").click()
+    await tab.locator("dialog").getByText("本机处理").waitFor({timeout:26000})
+    check(!await revision(),"预览写入了数据库")
+    await button("关闭").click()
+    check((await send("十分钟后提醒我看书")).includes("已设提醒"),"没有创建提醒")
+    let rev = await revision()
+    await button("编辑").last().click()
+    await input.press("Enter")
+    await tab.getByText(/内容未变化/).waitFor()
+    check(await revision() === rev,"原样编辑重复执行")
+    await button("编辑").last().click()
+    await submit("十五分钟后提醒我画画")
+    await answers.last().getByText(/已更新提醒/).waitFor()
+    await button("发送").waitFor()
+    await answers.last().getByRole("button",{name:"分支"}).click()
+    await tab.locator("h1").getByText(/分支/).waitFor()
+    const reminders = await send("/reminders")
+    check(!reminders.includes("看书") && reminders.includes("画画") && reminders.split("#").length === 2,"编辑和分支复制了提醒")
+    check(!requests.length,"本机命令发送给模型")
+    await send("记住我每天复习20分钟")
+    await send("复习的时间哨兵")
+    await tab.locator(".message.user").last().getByRole("button",{name:"固定上下文"}).click()
+    await send("不要发送这一条问题")
+    await tab.locator(".message.user").last().getByRole("button",{name:"排除本条消息"}).click()
+    await send("今天的下一件事")
+    check(!JSON.stringify(requests.at(-1)).includes("不要发送这一条问题"),"排除失效")
+    rev = await revision()
+    mode = "hold"
+    const pending = tab.waitForRequest("**/v1/chat/completions")
+    await submit("停止本轮生成")
+    await pending
+    await button("停止生成").click()
+    await answers.last().getByText("已停止生成").waitFor()
+    release()
+    check(await revision() === rev,"停止后写入了数据库")
+    mode = "fail"
+    await submit("失败后重试")
+    await answers.last().getByRole("button",{name:"重试"}).waitFor()
+    check(await revision() === rev,"失败后写入了数据库")
+    mode = "ok"
+    await button("重试").click()
+    await answers.last().getByRole("button",{name:"重新生成"}).waitFor()
+    check(await revision() !== rev,"重试成功没有提交")
+    await button("重新生成").click()
+    await answers.last().getByRole("button",{name:"重新生成"}).waitFor()
+    check(requests.length === 7,"重试与重新生成次数异常")
+    await button("小暖").click()
+    await tab.getByText(/3 轮聊天|4 轮聊天/).waitFor()
+    check((await tab.locator(".warm-panel").innerText()).includes("4 轮聊天"),"重试重复记录轮次")
+    await button("关闭面板").click()
+    await send("忘记复习")
+    await send("现在做点什么")
+    check(!/时间哨兵|20分钟|复习|看书|画画/.test(JSON.stringify(requests.at(-1))),"遗忘后固定消息或命令漏出")
+    await input.fill("独立分支草稿")
+    await button("新对话").click()
+    await send("普通问题")
+    await input.fill("普通草稿")
+    await button("技能与智能体").click()
+    await tab.getByRole("option",{name:/小暖/}).click()
+    check(!await input.inputValue(),"普通对话草稿进入小暖")
+    await send("你好")
+    check(!JSON.stringify(requests.at(-1)).includes("普通问题"),"独立会话不应带入普通历史")
+    await button("历史对话").click()
+    await tab.locator(".open-chat").filter({hasText:"普通问题"}).click()
+    check(await input.inputValue() === "普通草稿","普通对话草稿未保留")
+    await button("历史对话").click()
+    await tab.locator(".open-chat").filter({hasText:"分支"}).first().click()
+    check(await input.inputValue() === "独立分支草稿","分支草稿未保留")
+    await button("历史对话").click()
+    await tab.locator(".open-chat").filter({hasText:"十分钟后提醒我看书"}).last().click()
+    check(await answers.count() === 1,"分支改写了原对话")
+    await button("moon").click()
+    await button("本机离线").click()
+    const before = requests.length
+    await send("你好")
+    await tab.reload()
+    await send("/小暖 你好")
+    check(requests.length === before,"刷新后错误切回模型")
+    check(!errors.length,errors.join(" "))
+    return {singleEntry:true,agentPriority:true,previewSafe:true,editedReminder:true,branch:true,stop:true,retry:true,pins:true,offline:true,errors}
+  } catch (e) {
+    throw Error(String(e)+" "+errors.join(" | ")+" "+(await tab.locator("body").innerText()).slice(-420))
+  } finally { if (release) release(); await context.close() }
+}

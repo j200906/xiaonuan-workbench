@@ -1,0 +1,112 @@
+async page=>{
+  const root=new URL(page.url())
+  if(root.hostname!=="127.0.0.1") throw Error("限本机测试")
+  const ctx=await page.context().browser().newContext({viewport:{width:1366,height:840}})
+  const tab=await ctx.newPage()
+  const requests=[],errors=[]
+  tab.setDefaultTimeout(6500)
+  tab.on("pageerror",e=>errors.push(e.message))
+  const check=(ok,msg)=>{if(!ok)throw Error(msg)}
+  const button=name=>tab.getByRole("button",{name,exact:true})
+  const click=name=>button(name).click()
+  const panel=tab.locator(".warm-panel")
+  const input=tab.getByLabel("输入消息",{exact:true})
+  async function say(text) {
+    const n=await tab.locator(".assistant").count()
+    await input.fill(text)
+    await input.press("Enter")
+    await tab.locator(".assistant").nth(n).locator(".markdown").waitFor()
+    await button("发送").waitFor()
+  }
+  const info={emotion:"低落",strength:0.7,cue:"空欢喜一场",topic:"夜曲练习",intent:"倾诉",
+    recap:"你在为音乐会练习，也对今天的进展有些失落。可以从最熟悉的一小节开始。",
+    suggestions:[{kind:"memory",text:"我喜欢听古典乐",quote:"我喜欢听古典乐"},
+      {kind:"goal",text:"参加音乐会",quote:"想参加音乐会"},
+      {kind:"promise",text:"不存在的承诺",quote:"我明天一定帮你买票"}]}
+  let release,reviewCount=0
+  try{
+    await ctx.route("**/*",async route=>{
+      const req=route.request(),url=new URL(req.url())
+      if(url.origin!==root.origin) {errors.push("意外外部请求");return route.abort()}
+      if(url.pathname!=="/v1/chat/completions") return route.continue()
+      const payload=req.postDataJSON()
+      requests.push(payload)
+      const review=payload.messages[0].content.includes("你为小暖复盘")
+      if(review) reviewCount++
+      if(review && reviewCount===1) await new Promise(done=>{release=done})
+      const content=review?reviewCount===2?'{"emotion":"开心"':JSON.stringify(info):"先从最熟悉的一节开始吧。"
+      return route.fulfill({json:{choices:[{message:{content},finish_reason:"stop"}]}})
+    })
+    await tab.goto(root.href)
+    await tab.evaluate(()=>localStorage.setItem("workspace.v1.api",JSON.stringify({
+      mode:"direct",base:location.origin+"/v1",models:"demo",model:"demo",instruction:"系统测试词",stream:false})))
+    await tab.reload()
+    await input.fill("/")
+    await tab.getByRole("button",{name:"智能体",exact:true}).click()
+    await tab.getByRole("option",{name:/\/小暖/}).click()
+    await say("记住我喜欢喝乌龙茶")
+    await say("十分钟后提醒我交作业")
+    await say("/翻译 这是一条翻译材料")
+    await click("移除技能")
+    await say("我喜欢听古典乐，也想参加音乐会")
+    await say("这下可好，又空欢喜一场")
+    check(requests.length===3,"产生额外模型调用")
+    check(!JSON.stringify(requests[1]).includes("乌龙茶"),"泛化偏好词带入了无关记忆")
+    await click("小暖")
+    await panel.getByText("2 轮聊天").waitFor()
+    await panel.getByRole("button",{name:/^用模型复盘/}).click()
+    await button("发送并复盘").waitFor()
+    check(requests.length===3,"只读查看触发了复盘")
+    await click("发送并复盘")
+    await button("停止复盘").waitFor()
+    const start=Date.now()
+    while(!release && Date.now()-start<3000) await tab.waitForTimeout(20)
+    check(!!release,"没有发出复盘请求")
+    await click("停止复盘")
+    release()
+    await panel.getByText("已停止复盘。").waitFor()
+    await panel.getByRole("button",{name:"清空"}).click()
+    check(await button("发送并复盘").isDisabled(),"清空轮次后仍可发送")
+    await panel.getByRole("checkbox",{name:"选择第2轮"}).check()
+    check(!(await button("发送并复盘").isDisabled()),"选择轮次后不能发送")
+    await click("发送并复盘")
+    await panel.getByText(/格式不完整/).waitFor()
+    const selectedSent=JSON.stringify(requests[4])
+    check(selectedSent.includes("空欢喜") && !selectedSent.includes("古典乐"),"复盘没有按选择发送摘录")
+    await panel.getByRole("button",{name:"全选"}).click()
+    await click("发送并复盘")
+    await button("核对记忆").waitFor()
+    check(reviewCount===3 && requests.length===6 && requests[5].model==="demo","复盘路由错误")
+    const sent=JSON.stringify(requests[5])
+    check(sent.includes("古典乐") && !/乌龙茶|交作业|翻译材料|系统测试词|workspace/.test(sent),"复盘发送范围不正确")
+    check(!await button("核对承诺").count(),"模型编造的承诺未过滤")
+    await tab.screenshot({path:"output/playwright/brain-review.png",animations:"disabled"})
+    await click("核对记忆")
+    await tab.getByLabel("建议的记忆").fill("我喜欢古典乐")
+    await click("确认保存记忆")
+    await panel.getByText("已保存为记忆",{exact:true}).waitFor()
+    await tab.setViewportSize({width:360,height:730})
+    await click("核对目标")
+    await click("确认保存目标")
+    await panel.getByText("已保存为目标",{exact:true}).waitFor()
+    await click("返回智能体状态")
+    await panel.getByText("2 轮聊天").waitFor()
+    await panel.getByText("平静",{exact:true}).waitFor()
+    await click("目标与提醒")
+    await button("完成目标 参加音乐会").waitFor()
+    await click("关闭面板")
+    await say("/memories")
+    check((await tab.locator(".assistant").last().innerText()).includes("我喜欢古典乐"),"建议未按编辑内容保存")
+    await click("小暖")
+    await click("行为设置")
+    await tab.getByRole("switch",{name:"参考已有记忆"}).click()
+    await panel.getByText("已更新记忆设置。").waitFor()
+    await click("返回智能体状态")
+    await panel.getByRole("button",{name:/^用模型复盘/}).click()
+    await panel.getByText(/复盘已关闭/).waitFor()
+    check(requests.length===6 && errors.length===0,errors.join("|"))
+    return {explicitOnly:true,stopped:true,invalid:true,evidence:true,accepted:true,ruleUnchanged:true,errors}
+  }catch(err){
+    throw Error(String(err)+" "+errors.join("|")+" "+(await tab.locator("body").innerText()).slice(-340))
+  }finally{release?.();await ctx.close()}
+}

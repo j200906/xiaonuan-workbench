@@ -1,0 +1,45 @@
+.mist .backdrop, .sample.mist { background:linear-gradient(172deg,#d8e3ee 0%,#ebf0f5 29%,#f5f7f8 54%,#dce7ed 78%); }
+.app.mist { --top:#293c52; --blue:#264c76; }
+.mist .composer { border:1px solid #c4d0dd91; border-radius:21px; background:#fffffff7; box-shadow:0 5px 12px #23426308,0 20px 60px #223b5512; }
+.mist .composer:focus-within { border-color:#9bb1c7; box-shadow:0 7px 32px #2c415414; }
+.mist .pill { border:1px solid #e0e6ed; background:#f8fafc; color:#405068; }
+.mist .pill:hover,.mist .pill[aria-pressed=true],.mist .pill[aria-expanded=true] { background:#e4edf6; color:#163b62; border-color:#adbed1; }
+.mist .model svg:first-child { color:#37597f; fill:none; }
+.app.mist .send:disabled { background:#748ca4; }
+.app.mist .send:not(:disabled):hover, .app.mist .primary:not(:disabled):hover { background:#17385c; }
+.mist .topbar .brand, .mist .message h3 svg { color:#253f5e; }
+.mist .topbar .nav-button:hover, .mist .topbar .nav-icon:hover { background:#ffffff72; }
+.mist .bubble { background:#e1ebf3; }
+.app.mist.in-chat .backdrop { opacity:.4; }
+.mist.in-chat .mountains { opacity:.16; }
+.wallpapers button:first-child { grid-column:1/-1; }
+.wallpapers button:first-child .sample { height:78px; background:linear-gradient(#cedeee,#ecf2f7 52%,#a6b9ca 100%); }
+.skill-menu {
+  position:absolute; z-index:8; top:calc(100% + 9px); left:0; width:min(435px,100%);
+  border-radius:17px; padding:7px; border:1px solid #dce4ec; color:#253a53; background:#fff;
+  box-shadow:0 14px 50px #203b5b20,0 3px 12px #2240610a;
+}
+.skill-menu header { display:flex; align-items:center; justify-content:space-between; gap:5px; font-size:12px; color:#748298; padding:7px 11px 11px; }
+.skill-menu [role=listbox] { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.skill-menu [role=listbox] p { padding:12px; font-size:13px; color:#667990; }
+.skill-row { display:flex; align-items:center; }
+.skill-row [role=option],.add-skill { flex:1; display:flex; justify-content:flex-start; align-items:center; gap:12px; text-align:left; padding:10px 12px; border-radius:10px; min-width:0; }
+.skill-menu svg { width:17px; height:17px; color:#4a698f; }
+.skill-row b { font-size:14px; font-weight:600; white-space:nowrap; }
+.skill-row span { color:#607692; font-size:13px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
+.skill-row [aria-selected=true], .skill-row button:hover, .add-skill:hover { background:#edf3f9; }
+.add-skill { width:100%; font-size:14px; color:#45617d; margin-top:6px; }
+.skill-tag, .used-skill { display:inline-flex; align-items:center; gap:6px; font-size:13px; background:#e7f0fb; color:#285783; padding:5px 10px; border-radius:8px; margin:0 4px 10px; }
+.skill-tag button { width:17px; height:17px; color:#40648d; border-radius:50%; }
+.skill-tag button:hover { background:#cfdef0; }
+.skill-tag svg { width:14px; height:14px; }
+.used-skill { padding:0; margin:0 8px 0 0; background:none; font-weight:600; }
+@media(max-width:560px) {
+  .mist .composer { border-radius:18px; }
+  .skill-row [role=option] { gap:8px; }
+  .skill-menu header { font-size:11px; }
+}
+@media(max-height:650px) {
+  .home:has(.skill-menu) main { padding-top:12px; }
+  .home:has(.skill-menu) .clock { display:none; }
+}

@@ -1,0 +1,62 @@
+.app.in-chat { height:100vh; height:100dvh; min-height:0; display:flex; flex-direction:column; overflow:hidden; background:#f8fbff; }
+.in-chat .backdrop { opacity:.085; }
+.in-chat .topbar { color:#36506f; height:72px; flex-shrink:0; border-bottom:1px solid #d4e2f17a; background:#ffffff80; gap:20px; }
+.in-chat .brand { color:#286deb; }
+.in-chat h1 { font-size:16px; font-weight:550; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.in-chat .topbar nav { flex-shrink:0; }
+.in-chat main { min-height:0; flex:1; display:flex; flex-direction:column; align-items:center; position:relative; }
+.thread { flex:1; width:100%; overflow:auto; overscroll-behavior:contain; }
+.messages { margin:auto; max-width:790px; padding:38px 16px 35px; }
+.message { display:flex; flex-direction:column; align-items:flex-start; overflow-wrap:anywhere; font-size:16px; line-height:1.8; margin-bottom:21px; }
+.message:last-child { margin-bottom:0; }
+.message.user { align-items:flex-end; }
+.bubble { background:#dcecff; border-radius:19px 19px 4px; max-width:88%; padding:11px 17px; white-space:pre-wrap; }
+.message h3 { display:flex; align-items:center; margin-bottom:10px; gap:7px; font-size:15px; max-width:100%; }
+.message h3 svg { color:#3774ed; width:27px; height:27px; }
+
+.message small { min-width:0; font-size:14px; font-weight:550; color:#455e79; margin-left:1px; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; }
+.message-meta { flex-shrink:0; font-size:11px; font-style:normal; font-weight:450; color:#8998ab; margin-left:auto; white-space:nowrap; }
+.message-actions { display:flex; flex-wrap:wrap; column-gap:14px; row-gap:6px; margin-top:8px; }
+.message-actions button { color:#6f809b; font-size:12px; }
+.message-actions svg { width:16px; height:16px; }
+.message-actions button:not(:disabled):hover { color:var(--blue); }
+.message-actions button:disabled { opacity:.5; }
+.message.context-excluded { opacity:.62; }
+.message.context-excluded .message-actions { opacity:1; }
+.markdown { width:100%; color:#142944; }
+.markdown p { white-space:pre-wrap; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4 { display:block; white-space:normal; color:#152542; font-size:1.14em; margin:1em 0 .6em; font-weight:650; line-height:1.5; }
+.markdown h1 { font-size:1.4em; }
+.markdown > *:first-child { margin-top:0; }
+.markdown > *:last-child { margin-bottom:0; }
+.markdown p + p, .markdown li + li { margin-top:.62em; }
+.markdown a { color:#195cdd; }
+.markdown pre { background:#13273f; color:#e8f3ff; padding:15px 18px; overflow:auto; border-radius:13px; font-size:14px; }
+.markdown code { font-family:Consolas,monospace; }
+.markdown :not(pre) > code { padding:.15em .32em; font-size:.9em; color:#194386; background:#e1ecf8; border-radius:5px; }
+.markdown blockquote { padding-left:16px; border-left:3px solid #86b1ff; color:#47658f; margin-left:0; }
+.table-wrap { width:100%; overflow:auto; }
+.markdown table { border-collapse:collapse; margin:10px 0; font-size:.96em; }
+.markdown th,.markdown td { padding:6px 13px; border:1px solid #c6d8e9; }
+.markdown th { background:#e0ebfa; }
+.markdown ul,.markdown ol { padding-left:1.6em; }
+.in-chat .workspace { width:min(780px,calc(100% - 32px)); padding-top:8px; }
+.in-chat .composer { box-shadow:0 3px 20px #2c589615; border:1px solid #dee7f3; padding-top:15px; padding-bottom:13px; }
+.in-chat .composer:focus-within { border-color:#9fbeff; }
+.in-chat .composer textarea { min-height:43px; max-height:min(25dvh,210px); }
+.disclaimer { text-align:center; padding:12px 0 max(15px, env(safe-area-inset-bottom)); color:#71829b; font-size:12px; }
+.typing { display:flex; gap:5px; margin:10px 0; }
+.typing i { background:var(--blue); width:7px; height:7px; border-radius:50%; animation:pulse 1.1s ease-in-out infinite; }
+.typing i:nth-child(2) { animation-delay:.16s; }
+.typing i:nth-child(3) { animation-delay:.32s; }
+@keyframes pulse { 50% {opacity:.25;transform:translateY(-3px)} }
+.in-chat button.to-bottom { position:absolute; bottom:185px; color:#3166b8; background:#fff; box-shadow:0 2px 12px #24458322; }
+@media(max-width:760px){
+  .in-chat .topbar { height:62px; }
+  .in-chat .topbar h1 { display:none; }
+  .in-chat .workspace { width:calc(100% - 20px); }
+  .messages { padding:24px 16px; }
+  .message { font-size:15px; }
+  .in-chat .composer textarea { min-height:34px; }
+  .disclaimer { padding:7px 0 max(8px,env(safe-area-inset-bottom)); font-size:11px; }
+}

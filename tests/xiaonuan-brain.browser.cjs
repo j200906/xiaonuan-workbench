@@ -1,0 +1,188 @@
+async page => {
+  const root=new URL(page.url())
+  if (root.hostname!=="127.0.0.1") throw Error("限本机回归")
+  const ctx=await page.context().browser().newContext({viewport:{width:1440,height:900},locale:"zh-CN"})
+  const tab=await ctx.newPage(), errors=[]
+  tab.setDefaultTimeout(5500)
+  tab.on("pageerror",e=>errors.push(e.message))
+  const check=(ok,why)=>{if(!ok) throw Error(why)}
+  const button=name=>tab.getByRole("button",{name,exact:true})
+  const click=name=>button(name).click()
+  const input=tab.getByLabel("输入消息",{exact:true})
+  const panel=tab.getByRole("dialog",{name:"小暖的面板"})
+  const back=()=>click("返回智能体状态")
+  const shot=name=>tab.screenshot({path:"output/playwright/brain-"+name+".png",animations:"disabled"})
+  const resize=async (width,height)=>{
+    await tab.setViewportSize({width,height})
+    await tab.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+  }
+  const fit=async ()=>{
+    const result=await tab.evaluate(()=>{
+      const issues=[]
+      for(const el of document.querySelectorAll("html, .warm-panel, .warm-scroll, .brain-page, .warm-page, .warm-inner, .warm-panel footer, .topbar, .welcome, .composer, .brain-map button, .memory-filters, .mood-chart")) {
+        if (el.scrollWidth>el.clientWidth+1) issues.push([el.className,el.scrollWidth,el.clientWidth])
+      }
+      const map=document.querySelector(".brain-map")
+      if (map) {
+        const rect=map.getBoundingClientRect()
+        const boxes=[...map.querySelectorAll("button")].map(b=>b.getBoundingClientRect())
+        for(const [i,b] of boxes.entries()) {
+          if (b.x<rect.x || b.right>rect.right || b.y<rect.y || b.bottom>rect.bottom) issues.push("脑区超界 "+i)
+          if (boxes.slice(i+1).some(r=>r.x<b.right && r.right>b.x && r.y<b.bottom && r.bottom>b.y)) issues.push("脑区重叠 "+i)
+        }
+      }
+      return [innerWidth,issues]
+    })
+    check(!result[1].length,JSON.stringify(result))
+  }
+  const say=async text=>{
+    const answers=tab.locator(".assistant .markdown")
+    const n=await answers.count()
+    await input.fill(text)
+    await input.press("Enter")
+    await answers.nth(n).waitFor()
+    await button("发送").waitFor()
+  }
+  const sizes=[[1440,900],[1080,720],[1079,768],[768,1024],[640,740],[390,844],[360,640],[320,568],[568,320]]
+  try {
+    await ctx.route("**/*",route=>{
+      const req=route.request()
+      if (new URL(req.url()).origin!==root.origin || req.method()!=="GET") {errors.push("意外请求");return route.abort()}
+      return route.continue()
+    })
+    await tab.addInitScript(()=>{
+      if (sessionStorage.seeded) return
+      sessionStorage.seeded="yes"
+      localStorage.setItem("workspace.v1.chats",JSON.stringify([{id:"ordinary",title:"普通对话",updated:Date.now(),
+        messages:[{role:"user",content:"普通记录"}]}]))
+    })
+    await tab.goto(root.href)
+    await button("小暖智能体").waitFor()
+    check(!(await tab.locator(".welcome").count()) && !(await tab.locator("body").innerText()).includes("你好，我是小暖"),"普通首页出现了小暖欢迎区")
+    await input.fill("/")
+    await tab.getByRole("button",{name:"智能体",exact:true}).click()
+    await tab.getByRole("option",{name:/\/小暖/}).click()
+    await tab.locator(".welcome").waitFor()
+    const welcome=await tab.locator(".welcome").innerText()
+    check(welcome.includes("你好，我是小暖") && welcome.includes("陪你聊聊，记住你的偏好，提醒你重要的事。"),"选中小暖后没有显示专属欢迎区")
+    check(!welcome.includes("小暖在听"),"专属欢迎区仍使用了冗长状态文案")
+    await shot("xiaonuan-selected")
+    await click("退出小暖")
+    check(!(await tab.locator(".welcome").count()),"退出小暖后仍显示专属欢迎区")
+    await shot("home")
+    for(const [w,h] of sizes) {
+      await resize(w,h)
+      await fit()
+      if(w===390) await shot("home-mobile")
+    }
+    await resize(1440,900)
+    await input.fill("我的普通草稿")
+    await tab.locator('input[type="file"]').first().setInputFiles({name:"note.txt",mimeType:"text/plain",buffer:Buffer.from("附件")})
+    await button("预览附件 note.txt").waitFor()
+    await click("小暖智能体")
+    await button("记忆管理").waitFor()
+    check(await panel.locator(".brain-map button").count()===7,"脑区数量不对")
+    check(await input.inputValue()==="我的普通草稿" && !(await tab.locator(".warm-tag").count()),"浏览面板切换了对话")
+    await click("开始小暖对话")
+    check(!await input.inputValue() && !(await tab.locator(".files").count()),"普通草稿进入小暖")
+    await click("退出小暖")
+    await button("预览附件 note.txt").waitFor()
+    check(await input.inputValue()==="我的普通草稿","草稿丢失")
+    await click("小暖智能体")
+    await click("开始小暖对话")
+    await say("我叫小竹")
+    await say("记住我每天练琴半小时")
+    await say("明天上午九点提醒我带画笔")
+    await say("我今天有点紧张")
+    await say("刚练完一首曲子，特别开心")
+    await click("打开小暖大脑面板")
+    await panel.getByText("2 轮聊天").waitFor()
+    await shot("desktop")
+    for (const [w,h] of sizes) {
+      await resize(w,h)
+      await fit()
+      if(w===390) await shot("mobile")
+    }
+    await resize(390,844)
+    await click("情绪感知")
+    await panel.getByText(/识别到「开心」/).waitFor()
+    await shot("emotion")
+    await click("第1轮 焦虑 25%")
+    await panel.getByText(/识别到「紧张」/).waitFor()
+    await back()
+    await click("我们的关系")
+    await panel.getByText("小竹",{exact:true}).waitFor()
+    await panel.getByText(/熟悉度 \d+%/).waitFor()
+    await back()
+    await click("最近关注")
+    await panel.getByText("我今天有点紧张").waitFor()
+    await back()
+    await click("对话与表达")
+    check(await panel.locator(".dialogue-pair").count()===2 && !(await panel.innerText()).includes("带画笔"),"摘录包含本机命令")
+    await panel.getByRole("button",{name:/^先听我说/}).click()
+    await panel.getByText("已更新日常聊天方式。").waitFor()
+    await back()
+    await click("小暖的自我")
+    await click("添加承诺")
+    await tab.getByLabel("承诺内容").fill("一起挑选下一首曲子")
+    await click("保存承诺")
+    await button("完成承诺 一起挑选下一首曲子").waitFor()
+    await back()
+    await click("目标与提醒")
+    await click("添加目标")
+    await tab.getByLabel("目标内容").fill("练好一首夜曲")
+    await click("保存目标")
+    await button("完成目标 练好一首夜曲").waitFor()
+    await click("添加提醒")
+    await tab.getByLabel("提醒内容").fill("检查琴谱")
+    await tab.getByLabel("提醒时间").fill("2099-10-01T09:30")
+    await resize(320,568)
+    await fit()
+    await click("保存提醒")
+    await button("取消提醒 检查琴谱").waitFor()
+    await resize(390,844)
+    await shot("goals")
+    await click("写入聊天草稿")
+    check((await input.inputValue()).includes("练好一首夜曲") && await tab.locator(".assistant").count()===5,"目标未写入草稿或被自动发送")
+    await input.fill("")
+    await resize(1440,900)
+    await click("小暖")
+    await click("记忆管理")
+    for(let i=0;i<5;i++){
+      await click("添加记忆")
+      await tab.getByLabel("记忆内容").fill("测试偏好 "+i)
+      await click("保存")
+      await panel.getByText("测试偏好 "+i,{exact:true}).waitFor()
+    }
+    await click("下一页")
+    check(await panel.locator(".warm-memory").count()===1,"记忆分页错误")
+    await tab.getByLabel("记忆来源").selectOption({label:"对话"})
+    check(await panel.locator(".warm-memory").count()===2,"记忆来源错误")
+    await tab.getByLabel("搜索记忆").fill("练琴")
+    check(await panel.locator(".warm-memory").count()===1,"记忆搜索错误")
+    await tab.reload()
+    check(!(await tab.locator(".welcome").count()),"未选中小暖时仍出现专属欢迎区")
+    await tab.getByRole("button",{name:"回到工作台"}).click()
+    await click("历史对话")
+    await click("只看小暖对话")
+    check(await tab.locator(".open-chat").count()===1,"小暖历史筛选无效")
+    await tab.locator(".open-chat").click()
+    await click("小暖")
+    await panel.getByText("先听你说").waitFor()
+    await click("目标与提醒")
+    await button("取消提醒 检查琴谱").waitFor()
+    await click("完成目标 练好一首夜曲")
+    await click("确认完成")
+    await panel.getByText("暂无待完成的目标。").waitFor()
+    await back()
+    await click("小暖的自我")
+    await click("完成承诺 一起挑选下一首曲子")
+    await click("确认完成")
+    await panel.getByText("暂无待完成的承诺。").waitFor()
+    check(!errors.length,errors.join("|"))
+    return {zones:7,viewports:sizes.length,agenda:true,filter:true,style:true,drafts:true,errors}
+  } catch(error) {
+    await shot("diagnostic")
+    throw Error(String(error)+" "+errors.join(" | ")+" "+(await tab.locator("body").innerText()).slice(-350))
+  } finally {await ctx.close()}
+}

@@ -1,0 +1,5 @@
+# 仅供本地 Wrangler 使用。复制为 .dev.vars 后填写，不要提交真实密钥。
+AI_BASE_URL="https://api.openai.com/v1"
+AI_MODELS="gpt-4o-mini"
+AI_API_KEY=""
+ACCESS_PASSWORD=""
