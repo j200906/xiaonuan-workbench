@@ -691,8 +691,7 @@ function App() {
       {current ? <Thread key={current.id} messages={current.messages} sending={sending && !preparing} showAgent={showAgent}
         settings={() => setModal("settings")} retry={() => send(true)} edit={editMessage} branch={branchMessage} context={changeContext} save={saveArtifact}
         collect={message => { setArtifactSource(message); setModal("artifacts") }} preview={previewFile}/> :
-        warm ? <Welcome state={agentState} disabled={!loaded || saving || sending}
-          resume={resumeAgent} inspect={page=>showAgent(undefined,page)}/> : <Clock/>}
+        warm ? <Welcome disabled={!loaded || saving || sending} resume={resumeAgent}/> : <Clock/>}
       <div className="workspace">
         {pendingProject && <div className="project-indicator"><Folder/><span>{pendingProject.name}</span>
           <button className="icon" aria-label="退出当前项目" onClick={() => switchChat(null,undefined,warm)}><X/></button>
@@ -712,7 +711,7 @@ function App() {
           </span>}
           {skill && <span className="skill-tag">/{skill.name}<button type="button" aria-label="移除技能"
             onClick={() => { setSkill(undefined); focus() }}><X/></button></span>}
-          {warm && <span role="status" className="warm-state">{agentError ? <button type="button" onClick={() => showAgent()}>加载失败 · 重试</button> : committing ? "正在保存…" : preparing ? "正在处理…" : !agentState ? "读取记忆中…" : !agentState.reference ? "记忆已暂停" : online ? skill && skill.id !== "plan" ? "任务模式" : "可参考本机记忆" : "本机运行"}</span>}
+          {warm && agentError && <span role="status" className="warm-state"><button type="button" onClick={() => showAgent()}>加载失败 · 重试</button></span>}
           </div>}
           {!!files.length && <div className="files" aria-label="待发送附件">{files.map(item => <div className="file" key={item.id || item.name}>
             <button type="button" className="file-open" aria-label={`预览附件 ${item.name}`} onClick={() => previewFile(item)}>

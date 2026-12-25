@@ -1,41 +1,27 @@
 .welcome {
   display:flex; flex-direction:column; align-items:center; justify-content:center;
-  color:var(--top); text-align:center; min-height:clamp(118px,15.5svh,158px);
-  margin-bottom:clamp(32px,5.2svh,62px);
+  min-height:0; margin-bottom:clamp(14px,2.4svh,26px);
 }
-.welcome h1 { display:flex; align-items:center; gap:9px; font-size:24px; line-height:1.35; font-weight:600; }
-:is(.sea,.sunset,.night) .welcome { text-shadow:0 1px 6px #16304e80; }
-.welcome-actions { display:flex; justify-content:center; gap:12px; margin-top:20px; }
-.welcome-actions button,.brain-open { background:#ffffffd9; color:#294f72; border-radius:22px; padding:0 19px; min-height:43px; font-weight:500; box-shadow:inset 0 0 0 1px #294f7229; }
-.welcome-actions svg,.brain-open svg { width:18px; height:18px; }
-.welcome-actions button:hover,.topbar nav .brain-open:hover { background:#fff; box-shadow:0 2px 10px #233f5a18,inset 0 0 0 1px #aabaCB; }
-.welcome:has(.warm-resume) { margin-bottom:clamp(12px,2.4svh,26px); }
-.warm-resume { font-size:14px; min-height:38px; margin-top:8px; padding:0 12px; border-radius:20px; }
+.warm-resume { color:#385b79; background:#ffffffa8; font-size:13px; min-height:34px; padding:0 13px; border-radius:17px; box-shadow:inset 0 0 0 1px #547da326; }
+.warm-resume:hover { background:#fff; box-shadow:0 3px 12px #244a6a1c,inset 0 0 0 1px #547da34a; }
 .warm-resume:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:4px; }
 :is(.sea,.sunset,.night) .warm-resume { background:#102d53a6; color:white; }
+.brain-open { background:#ffffffd9; color:#294f72; border-radius:22px; padding:0 19px; min-height:43px; font-weight:500; box-shadow:inset 0 0 0 1px #294f7229; }
+.brain-open svg { width:18px; height:18px; }
+.topbar nav .brain-open:hover { background:#fff; box-shadow:0 2px 10px #233f5a18,inset 0 0 0 1px #aabaCB; }
 .brain-open { font-size:14px; min-height:36px; padding:0 13px; }
 .brain-open[aria-expanded=true] { background:#fff1d6; color:#76461c; }
 @media(max-width:560px) {
-  .welcome { min-height:107px; margin-bottom:clamp(24px,4.5svh,42px); }
-  .welcome h1 { gap:7px; font-size:21px; }
-  .welcome h1 .sun { width:23px; height:23px; }
-  .welcome-actions { font-size:14px; gap:7px; margin-top:18px; }
-  .welcome-actions button { padding:0 12px; gap:4px; }
+  .welcome { margin-bottom:clamp(12px,2.4svh,22px); }
   .brain-open { padding:0 9px; }
   .brain-open span { display:none; }
 }
-@media(max-width:359px) {
-  .welcome-actions button { padding:0 9px; font-size:13px; }
-}
 @media(max-height:700px) {
-  .welcome { min-height:94px; margin-bottom:20px; }
-  .welcome-actions { margin-top:14px; }
+  .welcome { margin-bottom:16px; }
 }
 @media(max-height:530px) {
-  .welcome h1 { font-size:21px; }
-  .welcome { min-height:0; flex-flow:row wrap; gap:4px 18px; margin-bottom:14px; }
-  .warm-resume { margin:0; font-size:13px; min-height:32px; }
-  .welcome-actions { margin:0; }
+  .welcome { margin-bottom:12px; }
+  .warm-resume { font-size:13px; min-height:32px; }
 }
 @media(max-height:650px) {
   .home:has(.skill-menu) .welcome { display:none; }
@@ -46,8 +32,8 @@
 .warm-tag button { min-height:29px; padding:0 5px 0 9px; gap:5px; border-radius:8px; }
 .warm-tag button:last-child { padding:0 7px 0 4px; color:#92581f; }
 .warm-tag button:hover,.warm-tag button[aria-expanded=true] { background:#ffebcc; }
-.warm-state { font-size:12px; color:#697b8c; margin-left:auto; }
-.warm-state button { color:#af3f25; }
+.warm-state { font-size:12px; color:#af3f25; margin-left:auto; }
+.warm-state button { color:inherit; }
 .warm-preview-note { color:#334f65; background:#fff5e4; padding:10px 13px; font-size:13px; margin-bottom:15px; line-height:1.65; border-radius:10px; }
 .command-open.icon { border:1px solid #e0e7ef; color:#4f6780; background:#f8fafc; }
 .command-open[data-mode=slash] svg { width:15px; height:15px; stroke-width:2.4; }
@@ -103,7 +89,6 @@
   .skill-row [role=option] { gap:8px; padding:8px; }
   .skill-row span { font-size:12px; }
   .skill-row small { font-size:10px; }
-  .warm-state { font-size:11px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; min-width:0; flex:1; text-align:right; }
   .warm-tag button { min-height:30px; }
   .composer-modes { gap:6px; margin-inline:1px; }
   .composer-modes .skill-tag { padding-inline:7px; }

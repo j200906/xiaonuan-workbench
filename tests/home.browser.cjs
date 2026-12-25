@@ -45,16 +45,13 @@ async page => {
     check(!await tab.locator(specific).count(),"浏览命令时提前选中了小暖")
     await tab.getByRole("option",{name:/\/小暖/}).click()
     await tab.locator(".warm-tag").waitFor()
-    await tab.locator(".welcome-actions").getByRole("button",{name:"记忆 0"}).waitFor()
     check(await tab.locator(".side-rail .rail-agent .sun").count()===1,"小暖入口缺失或重复")
+    check((await tab.locator(".side-rail .rail-agent span").innerText()).trim()==="小暖","左侧小暖入口应同时显示名称和图标")
+    check(!await tab.locator(".welcome-actions").count(),"欢迎区仍保留了重复的快捷按钮")
+    check(!await tab.locator(".warm-state").count(),"输入框上方仍保留了多余的运行状态")
+    check(!await tab.locator(".welcome").count(),"没有续接对话时仍显示了多余欢迎区")
     check(!await tab.locator(".clock").count(),"小暖首页保留了时钟")
-    check(await tab.locator(".welcome h1 .sun").evaluate(sun=>{
-      const r=sun.getBoundingClientRect(), title=sun.parentElement.getBoundingClientRect()
-      return r.width<=26 && r.height<=26 && r.left===title.left &&
-        Math.abs((r.top+r.bottom)-(title.top+title.bottom))<2 &&
-        document.querySelector(".composer").getBoundingClientRect().bottom<=innerHeight+1 &&
-        document.documentElement.scrollWidth<=innerWidth
-    }),"日出标记应紧邻名字，输入框应在首屏内")
+    check(await tab.locator(".composer").evaluate(form=>form.getBoundingClientRect().bottom<=innerHeight+1 && document.documentElement.scrollWidth<=innerWidth),"小暖输入框未在首屏内")
     check(!/你好，我是小暖|陪你聊聊|小暖在听/.test(await tab.locator("body").innerText()),"小暖出现冗长欢迎语")
   }
   try {

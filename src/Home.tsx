@@ -1,21 +1,12 @@
 import { useEffect, useState } from "react"
-import { Bell, Bookmark, BrainCircuit, History } from "lucide-react"
-import type { AgentState, BrainPage } from "./agent"
-import { Sun } from "./Sun"
+import { History } from "lucide-react"
 
-export function Welcome({state,disabled,resume,inspect}:{
-  state?:AgentState; disabled:boolean; resume?:()=>void; inspect:(page:BrainPage)=>void
-}) {
-  return <section className="welcome" aria-label="小暖智能体">
-    <h1><Sun size={26}/>小暖</h1>
-    <div className="welcome-actions">
-      <button onClick={()=>inspect("memories")}><Bookmark/>记忆{state && " "+state.memories.length}</button>
-      <button onClick={()=>inspect("goals")}><Bell/>提醒{state && " "+state.reminders.length}</button>
-      <button disabled={disabled} aria-label="打开小暖大脑面板" onClick={()=>inspect("status")}><BrainCircuit/>大脑面板</button>
-    </div>
-    {resume && <button className="warm-resume" disabled={disabled} onClick={resume}>
+export function Welcome({disabled,resume}:{disabled:boolean; resume?:()=>void}) {
+  if (!resume) return null
+  return <section className="welcome" aria-label="小暖对话入口">
+    <button className="warm-resume" disabled={disabled} onClick={resume}>
       <History size={15}/>继续上次的小暖对话
-    </button>}
+    </button>
   </section>
 }
 export function Clock() {
