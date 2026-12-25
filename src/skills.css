@@ -1,5 +1,8 @@
 .mist .backdrop, .sample.mist { background:linear-gradient(172deg,#d8e3ee 0%,#ebf0f5 29%,#f5f7f8 54%,#dce7ed 78%); }
 .app.mist { --top:#293c52; --blue:#264c76; }
+.mist .clock { text-shadow:none; }
+.mist .clock time { font-weight:400; }
+.mist .clock div { color:#526478; letter-spacing:.8px; font-size:16px; }
 .mist .composer { border:1px solid #c4d0dd91; border-radius:21px; background:#fffffff7; box-shadow:0 5px 12px #23426308,0 20px 60px #223b5512; }
 .mist .composer:focus-within { border-color:#9bb1c7; box-shadow:0 7px 32px #2c415414; }
 .mist .pill { border:1px solid #e0e6ed; background:#f8fafc; color:#405068; }
@@ -36,6 +39,7 @@
 .used-skill { padding:0; margin:0 8px 0 0; background:none; font-weight:600; }
 @media(max-width:560px) {
   .mist .composer { border-radius:18px; }
+  .mist .clock div { font-size:14px; }
   .skill-row [role=option] { gap:8px; }
   .skill-menu header { font-size:11px; }
 }

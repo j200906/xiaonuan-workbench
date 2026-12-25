@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react"
 import { Bell, Bookmark, BrainCircuit, History } from "lucide-react"
 import type { AgentState, BrainPage } from "./agent"
-import { Dawn } from "./Sun"
+import { Sun } from "./Sun"
 
 export function Welcome({state,disabled,resume,inspect}:{
   state?:AgentState; disabled:boolean; resume?:()=>void; inspect:(page:BrainPage)=>void
 }) {
   return <section className="welcome" aria-label="小暖智能体">
-    <Dawn/>
-    <h1>你好，我是小暖</h1>
-    <p>陪你聊聊，记住你的偏好，提醒你重要的事。</p>
+    <h1><Sun size={26}/>小暖</h1>
     <div className="welcome-actions">
       <button onClick={()=>inspect("memories")}><Bookmark/>记忆{state && " "+state.memories.length}</button>
       <button onClick={()=>inspect("goals")}><Bell/>提醒{state && " "+state.reminders.length}</button>

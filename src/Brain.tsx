@@ -22,7 +22,7 @@ export function BrainMap({go}:{go:(page:BrainPage)=>void}) {
       <ellipse cx="200" cy="131" rx="124" ry="82" strokeDasharray="2 6"/>
       {zones.map(([key,,,,x,y])=><path key={key} d={"M200 131 L"+x*4+" "+y*2.7}/>)}
     </svg>
-    <div className="brain-center"><Dawn small/></div>
+    <div className="brain-center"><Dawn/></div>
     {zones.map(([key,name,short,Icon,x,y])=>
       <button key={key} title={name} aria-label={name} onClick={()=>go(key)} style={{left:x+"%",top:y+"%"}}>
         <Icon/>{short}

@@ -49,7 +49,12 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px soli
 .topbar nav i { width:1px; height:17px; background:currentColor; opacity:.42; margin:0 4px; }
 .topbar nav button:hover { background:#ffffff38; }
 .mist .topbar nav button:hover, .plain .topbar nav button:hover, .in-chat .topbar nav button:hover { background:#e6edf8; }
-.home main { display:flex; flex-direction:column; align-items:center; padding: max(12px, calc(14svh - 86px)) 24px 54px; }
+.home main { display:flex; flex-direction:column; align-items:center; padding: max(26px, calc(21svh - 86px)) 24px 80px; }
+.clock { color:var(--top); text-align:center; margin-bottom:clamp(32px,5.2svh,62px); text-shadow:0 3px 14px #15519330; }
+.clock time { font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif; font-size:clamp(78px,10.4svh,112px); font-weight:500; line-height:1.09; letter-spacing:-.048em; display:flex; justify-content:center; font-variant-numeric:tabular-nums; }
+.clock time span { font-weight:400; font-size:.83em; margin:0 .09em; position:relative; top:.065em; }
+.clock div { font-size:17px; line-height:26px; font-weight:500; letter-spacing:.6px; margin-top:11px; }
+.clock div span { margin-left:15px; }
 .workspace { width:min(780px,100%); position:relative; }
 .composer {
   position:relative;
@@ -116,10 +121,12 @@ textarea::placeholder, input::placeholder { color:#8795a9; opacity:1; }
   .topbar nav { gap:1px; }
   .nav-button { padding:0 8px; }
   .nav-icon { width:37px; }
-  .home main { padding: max(10px,calc(14svh - 68px)) 16px 46px; }
+  .home main { padding: max(32px,calc(20svh - 68px)) 16px 120px; }
   .brand { gap:6px; }
   .brand svg { width:31px; }
 
+  .clock time { font-size:76px; }
+  .clock div { font-size:16px; }
   .composer { padding:16px; border-radius:22px; }
   .composer textarea { font-size:16px; min-height:78px; }
 }
@@ -130,6 +137,10 @@ textarea::placeholder, input::placeholder { color:#8795a9; opacity:1; }
   .nav-button span { display:none; }
   .topbar nav i { display:none; }
   .topbar nav svg { width:20px; height:20px; }
+  .home main { padding-top:max(18px,calc(20svh - 68px)); }
+  .clock { margin-bottom:clamp(24px,4.5svh,42px); }
+  .clock time { font-size:68px; }
+  .clock div { font-size:15px; margin-top:7px; }
   .tools { gap:5px; }
   .composer { padding:16px 12px 12px; }
   .pill { height:33px; font-size:12px; gap:5px; padding:0 10px; }
@@ -143,11 +154,27 @@ textarea::placeholder, input::placeholder { color:#8795a9; opacity:1; }
 
 }
 @media (max-height:760px) and (min-width:561px) {
+  .home main { padding-top:max(12px, calc(18svh - 86px)); }
+  .clock time { font-size:70px; }
+  .clock { margin-bottom:26px; }
+  .clock div { margin-top:5px; }
 
   .composer textarea { min-height:62px; }
 }
 @media (max-height:650px) and (max-width:560px) {
+  .home main { padding-top:24px; padding-bottom:42px; }
+  .clock time { font-size:58px; }
+  .clock { margin-bottom:20px; }
   .composer textarea { min-height:62px; }
+}
+@media (max-height:480px) {
+  .app.home .topbar { height:44px; }
+  .home main { padding-block:8px 12px; }
+  .clock { margin-bottom:14px; }
+  .clock time { font-size:46px; }
+  .clock div { margin-top:2px; line-height:22px; }
+  .home .composer { padding-block:10px; }
+  .home .composer textarea { min-height:38px; }
 }
 @media (max-width:359px) {
   .think svg { display:none; }

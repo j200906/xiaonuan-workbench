@@ -8,18 +8,17 @@ export function Sun({size=24}) {
   </svg>
 }
 
-// The little sunrise from 6.0's brain panel, shared by the welcome and the map.
-export function Dawn({small=false}:{small?:boolean}) {
-  const id=small?"map-sun":"home-sun"
+// The illustrated sunrise is reserved for the seven-zone map.
+export function Dawn() {
   return <svg className="dawn" viewBox="0 0 200 132" fill="none" aria-hidden="true">
     <defs>
-      <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-        <stop stopColor="#ffdb78"/><stop offset=".62" stopColor="#ffb849"/><stop offset="1" stopColor="#fa913d"/>
+      <linearGradient id="map-sun" x1="0" x2="0" y1="0" y2="1">
+        <stop stopColor="#ffe099"/><stop offset=".62" stopColor="#ffc875"/><stop offset="1" stopColor="#f7ab62"/>
       </linearGradient>
     </defs>
     <g strokeLinecap="round" strokeLinejoin="round">
       <path stroke="#ee9935" strokeWidth="5" d="M100 8v11M70 15l5 10m-30 8 9 8M29 61l12 3m89-49-5 10m30 8-9 8m25 20-12 3"/>
-      <path d="M49 87a51 51 0 1 1 102 0Q100 99 49 87" fill={"url(#"+id+")"}/>
+      <path d="M49 87a51 51 0 1 1 102 0Q100 99 49 87" fill="url(#map-sun)"/>
       <path d="M58 66Q66 46 85 42" stroke="#fff2b1" strokeWidth="4"/>
       <path stroke="#67401e" strokeWidth="5.4" d="M81 67v4m38-4v4"/>
       <path stroke="#83481e" strokeWidth="3.4" d="M94 75q6 7 12 0"/>

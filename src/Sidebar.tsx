@@ -109,8 +109,8 @@ export function Sidebar({page,go,close,home,inspectAgent,inspecting,warm,current
   const selected = page === "history" ? project : undefined
   const rail = <nav className="side-rail" aria-label="工作台导航">
     <button className="rail-brand" aria-label="回到工作台" title="回到工作台" onClick={home}><Brand/></button>
-    <button className="rail-agent" aria-label="小暖智能体" title="小暖的大脑面板" aria-expanded={inspecting}
-      data-active={warm} disabled={!settings.loaded} onClick={inspectAgent}><Sun/><span>智能体</span></button>
+    {warm && <button className="rail-agent" aria-label="小暖智能体" title="小暖的大脑面板" aria-expanded={inspecting}
+      disabled={!settings.loaded} onClick={inspectAgent}><Sun/><span>小暖</span></button>}
     <button className="rail-new" disabled={!settings.loaded} aria-label={selected ? "新建对话" : "新对话"}
       title={selected ? "在“"+selected.name+"”中新建对话" : "新对话"} onClick={() => create(selected?.id)}><SquarePen/><span>新对话</span></button>
     {(Object.keys(pages) as SidePage[]).map(key => {

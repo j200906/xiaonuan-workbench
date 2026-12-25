@@ -46,7 +46,7 @@ try {
     args.push("--config="+config)
   }
   await cli("open",live ? "about:blank" : "http://127.0.0.1:"+server.httpServer.address().port+"/",...args)
-  const files = live ? ["xiaonuan.live.cjs"] :
+  const files = live ? ["home.browser.cjs","xiaonuan.live.cjs"] :
     readdirSync("tests").filter(file => file.endsWith(".browser.cjs") && file.includes(process.argv[2] || ""))
   if (!files.length) throw Error("没有匹配的浏览器测试")
   for (const file of files) {

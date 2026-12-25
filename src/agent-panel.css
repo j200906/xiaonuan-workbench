@@ -83,8 +83,8 @@ dialog.warm-panel[open] { animation:none; }
 .brain-map .horizon { opacity:.75; }
 .brain-path { stroke:#5f7999; stroke-opacity:.35; fill:none; }
 .brain-path path { stroke-dasharray:3 4; }
-.brain-center { position:absolute; left:50%; top:48%; transform:translate(-50%,-50%); width:35%; }
-.brain-center .dawn { width:100%; filter:drop-shadow(0 3px 10px #f4ad3c33); }
+.brain-center { position:absolute; left:50%; top:48%; transform:translate(-50%,-50%); width:clamp(66px,21%,86px); }
+.brain-center .dawn { width:100%; color:#66849c; }
 .brain-map button { position:absolute; translate:-50% -50%; border-radius:25px; min-height:41px; padding:0 13px;
   color:#294b68; background:#fffe; box-shadow:0 2px 6px #223f5412, inset 0 0 0 1px #526f891f;
   white-space:nowrap; font-size:14px; font-weight:550; }

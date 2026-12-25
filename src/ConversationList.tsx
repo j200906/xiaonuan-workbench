@@ -101,8 +101,9 @@ export function ConversationList({chats,workspaces,archived,current,filter,updat
             {workspaces.map(p => <option key={p.id} value={"p:"+p.id}>{p.name}</option>)}
           </select>
         </div>
-        <button className="only-warm" aria-pressed={!!filter.warm} aria-label="只看小暖对话" title="只看小暖对话"
-          onClick={()=>update({...filter,warm:!filter.warm})}><Sun size={16}/>小暖</button>
+        {(filter.warm || chats.some(chat => chat.agent === "xiaonuan")) &&
+          <button className="only-warm" aria-pressed={!!filter.warm} aria-label="只看小暖对话" title="只看小暖对话"
+            onClick={()=>update({...filter,warm:!filter.warm})}><Sun size={16}/>小暖</button>}
         <span role="status">{rows.length} 条</span>
       </div>
     </div>

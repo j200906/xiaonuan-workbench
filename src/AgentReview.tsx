@@ -10,8 +10,6 @@ type Props = {
   messages?:Message[]
   settings?:Settings
   configure:()=>void
-  warm:boolean
-  start:()=>void
   busy:boolean
   sending:boolean
   apply:(action:AgentAction,message:string)=>Promise<boolean>
@@ -20,9 +18,7 @@ type Result = NonNullable<ReturnType<typeof parseInsight>>
 type Rows = ReturnType<typeof recentDialogue>
 
 export function AgentReview(props:Props) {
-  const {state,messages,settings,configure,warm,start,busy,sending}=props
-  if (!warm) return <div className="warm-page"><p className="warm-explain">打开一段小暖对话后，就能复盘其中的在线聊天。</p>
-    <button className="warm-start" disabled={busy} onClick={start}>和小暖聊聊</button></div>
+  const {state,messages,settings,configure,busy,sending}=props
   if (!state.reference) return <p className="warm-page">记忆参考已暂停，复盘已关闭。</p>
   if (!settings) return <div className="warm-page">
     <p className="warm-explain">当前使用本机规则。连接模型后，可以复盘新的在线聊天。离线内容始终留在本机。</p>

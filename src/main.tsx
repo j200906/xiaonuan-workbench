@@ -44,7 +44,8 @@ function App() {
   const [loaded, setLoaded] = useState(false)
   const [id, setId] = useState<string | null>(null)
   const [initialDrafts] = useState(() => read<Record<string,DraftRecord>>("drafts", {}))
-  const [newWarm,setNewWarm] = useState(() => read("warmDraft",false) && !!initialDrafts.newWarm)
+  // Drafts persist across reloads. Choosing an agent is local to this page.
+  const [newWarm,setNewWarm] = useState(false)
   const [agentState,setAgentState] = useState<AgentState>()
   const [agentError,setAgentError] = useState("")
   const [sources,setSources] = useState<string[]>()
@@ -52,7 +53,7 @@ function App() {
   const agentLoad = useRef(0)
   const [saving,setSaving] = useState(false)
   const [offline,setOffline] = useState(() => read("xiaonuanOffline",false))
-  const initial = initialDrafts[newWarm ? "newWarm" : "new"]
+  const initial = initialDrafts.new
   const drafts = useRef(initialDrafts)
   const [draft, setDraft] = useState(() => typeof initial?.content === "string" ? initial.content : "")
   const [files, setFiles] = useState<Attachment[]>([])
@@ -89,8 +90,8 @@ function App() {
   const current = chats.find(chat => chat.id === id)
   const warm = current ? current.agent === "xiaonuan" : newWarm
   const projectScope=current?.projectId ?? pendingProjectId
-  const recentId=useMemo(()=>current?.agent==="xiaonuan" ? undefined : recentAgentChat(chats,projectScope),
-    [chats,projectScope,current?.agent])
+  const recentId=useMemo(()=>warm && !current ? recentAgentChat(chats,projectScope) : undefined,
+    [chats,projectScope,warm,current])
   const resumeAgent=recentId ? ()=>switchChat(recentId) : undefined
   const commandTitle = ["技能与智能体（/）", warm && "小暖", skill && "/" + skill.name].filter(Boolean).join(" · ")
   const draftKey = id || newDraftKey(warm,pendingProjectId)
@@ -114,12 +115,13 @@ function App() {
     })
   }
   function showAgent(refs?:string[],page:BrainPage="status") {
+    if (!warm) return
     setBrainPage(page)
     setSources(refs)
     setSuggest(false)
     setShowModels(false)
     setModal("agent")
-    if (warm || modal==="agent") reloadAgent()
+    reloadAgent()
   }
   async function updateAgent(action:AgentAction) {
     if (!agentState || active.current || saving) throw new Error("请等待当前操作完成。")
@@ -133,14 +135,13 @@ function App() {
       throw error
     } finally { setSaving(false) }
   }
-  const usingAgent=warm || modal==="agent"
   useEffect(() => {
-    if (!usingAgent) return
+    if (!warm) return
     reloadAgent()
     const refresh = () => { if (!active.current) reloadAgent() }
     window.addEventListener("focus",refresh)
     return () => { window.removeEventListener("focus",refresh); ++agentLoad.current; setAgentState(undefined); setAgentError("") }
-  }, [usingAgent])
+  }, [warm])
   const close = () => {
     setModal(null)
     setArtifactSource(undefined)
@@ -184,10 +185,7 @@ function App() {
   }, [chats, workspaces, loaded, sending])
   useEffect(() => {
     if (!loaded) return
-    const persist = () => {
-      saveDraft(draftKey, draft, skill)
-      write("warmDraft", draftKey === "newWarm")
-    }
+    const persist = () => saveDraft(draftKey, draft, skill)
     const timer = window.setTimeout(persist, 350)
     window.addEventListener("pagehide", persist)
     return () => { window.clearTimeout(timer); window.removeEventListener("pagehide", persist) }
@@ -240,25 +238,33 @@ function App() {
     if (!write("drafts", next)) setStorageFull(true)
   }
   function chooseAgent(body:string, selected?:Shortcut, typed = false) {
-    if (!warm && active.current) { notify("请先停止当前回复，再切换到小暖。"); return }
-    if (!warm && current) {
-      saveDraft(current.id, typed ? "" : draft, skill)
-      setPendingProjectId(current.projectId)
+    if (warm) {
+      setDraft(body)
+      if (selected) setSkill(selected)
+      close()
+      return
+    }
+    if (active.current) { notify("请先停止当前回复，再切换到小暖。"); return }
+    const key = newDraftKey(true,projectScope)
+    const saved = drafts.current[key]
+    // Keep existing conversations and saved agent drafts separate when using the menu.
+    if (!typed && (current || saved || draftFiles.current.has(key))) {
+      switchChat(null,projectScope,true)
+      if (!saved && skill) setSkill(skill)
+    } else {
+      // A typed prefix applies to the current input, not to the previous conversation.
+      saveDraft(draftKey, "")
+      setPendingProjectId(projectScope)
       setId(null)
       setEditingMessage(null)
-      if (!typed) setFiles([])
-      const saved = drafts.current[newDraftKey(true,current.projectId)]
       setDraft(body || saved?.content || "")
-      setSkill(selected || (saved ? saved.skill : skill))
-      notify("已打开独立的小暖对话，原对话留在历史里。")
-    } else {
-      const saved = !current && !warm && !body ? drafts.current[newDraftKey(true,pendingProjectId)] : undefined
-      setDraft(body || saved?.content || "")
-      if (selected || saved) setSkill(selected || saved?.skill)
-      if (!current && !warm) saveDraft(draftKey, "")
+      if (selected || (!body && saved)) setSkill(selected || saved?.skill)
+      if (!body && !files.length) setFiles(draftFiles.current.get(key) || [])
+      draftFiles.current.delete(key)
+      setNewWarm(true)
+      close()
     }
-    setNewWarm(true)
-    close()
+    if (current) notify("已打开独立的小暖对话，原对话留在历史里。")
   }
   function leaveAgent() {
     if (sending || saving) return
@@ -267,12 +273,11 @@ function App() {
     // Keep an active skill when removing just the agent. An existing ordinary
     // draft keeps its own selection and never inherits the agent's text.
     if (skill && !drafts.current[newDraftKey(false,project)]) setSkill(skill)
-    notify("已返回普通对话，小暖草稿已单独保留。")
+    if (draft.trim() || files.length) notify("已保留小暖草稿")
   }
-  function startAgent() {
-    if (sending || saving) return
-    // Entering from the panel always has its own draft, even on a blank home.
-    switchChat(null,current?.projectId || pendingProjectId,true)
+  function goHome() {
+    if (current || pendingProjectId || warm) switchChat(null)
+    else { close(); focus() }
   }
   function discussGoal(content:string) {
     if (sending || saving || !warm || draft.trim() || skill || files.length || editingMessage) return
@@ -651,7 +656,7 @@ function App() {
     <Coast scene={scene}/>
     <Sidebar page={sidePage} go={setModal} close={close} loaded={loaded} busy={sending || saving}
       warm={warm} inspecting={modal==="agent"} inspectAgent={()=>modal==="agent" ? close() : showAgent()}
-      home={() => {if (current || pendingProject) switchChat(null); else {close(); focus()}}}
+      home={goHome}
       initial={settings} siteModels={siteModels} save={saveSettings}
       scene={scene} setScene={next => {setScene(next); write("scene",next)}}
       chats={chats} current={current?.id} workspaces={workspaces} open={switchChat}
@@ -670,25 +675,24 @@ function App() {
     <header className="topbar">
       <button className="open-sidebar nav-icon" aria-label="打开侧边栏" title="打开侧边栏" aria-expanded={!!sidePage}
         onClick={() => setModal(loaded ? "history" : "settings")}><PanelLeft/></button>
-      <button className="brand" onClick={() => pendingProject ? switchChat(null) : focus()} aria-label="回到工作台" title="回到工作台"><Brand/></button>
+      <button className="brand" onClick={goHome} aria-label="回到工作台" title="回到工作台"><Brand/></button>
       {current && <h1>{current.title}</h1>}
-      <nav>
-        {!current && <Clock/>}
-        {current && <button className="brain-open" title="小暖的大脑面板" aria-label="打开小暖大脑面板"
+      {current && <nav>
+        {warm && <button className="brain-open" title="小暖的大脑面板" aria-label="打开小暖大脑面板"
           aria-expanded={modal==="agent"} onClick={()=>modal==="agent" ? close() : showAgent()}>
-          {warm ? <BrainCircuit/> : <Sun/>}<span>{warm?"大脑面板":"小暖"}</span></button>}
-        {!!current?.artifacts?.length && <button className="nav-icon" title="对话工件" aria-label="对话工件"
+          <BrainCircuit/><span>大脑面板</span></button>}
+        {!!current.artifacts?.length && <button className="nav-icon" title="对话工件" aria-label="对话工件"
           onClick={() => {setArtifactSource(undefined); setModal("artifacts")}}><Files/></button>}
-        {current && <button className="nav-icon mobile-new" title="新对话" aria-label="新对话" onClick={() => switchChat(null)}><SquarePen/></button>}
-      </nav>
+        <button className="nav-icon mobile-new" title="新对话" aria-label="新对话" onClick={() => switchChat(null)}><SquarePen/></button>
+      </nav>}
     </header>
 
     <main>
       {current ? <Thread key={current.id} messages={current.messages} sending={sending && !preparing} showAgent={showAgent}
         settings={() => setModal("settings")} retry={() => send(true)} edit={editMessage} branch={branchMessage} context={changeContext} save={saveArtifact}
         collect={message => { setArtifactSource(message); setModal("artifacts") }} preview={previewFile}/> :
-        warm && <Welcome state={agentState} disabled={!loaded || saving || sending}
-          resume={resumeAgent} inspect={page=>showAgent(undefined,page)}/>} 
+        warm ? <Welcome state={agentState} disabled={!loaded || saving || sending}
+          resume={resumeAgent} inspect={page=>showAgent(undefined,page)}/> : <Clock/>}
       <div className="workspace">
         {pendingProject && <div className="project-indicator"><Folder/><span>{pendingProject.name}</span>
           <button className="icon" aria-label="退出当前项目" onClick={() => switchChat(null,undefined,warm)}><X/></button>
@@ -716,7 +720,7 @@ function App() {
             </button><button type="button" className="icon" onClick={() => setFiles(old => old.filter(file => file !== item))} title="移除附件" aria-label={`移除${item.name}`}><X/></button>
           </div>)}</div>}
           <textarea ref={input} value={draft} rows={1} aria-label="输入消息" maxLength={60000} disabled={!loaded} readOnly={preparing}
-            placeholder={loadFailed ? "本机数据读取失败，请刷新重试。" : !loaded ? "正在载入本机数据…" : skill ? "请输入内容或添加文本附件…" : warm ? online ? "和小暖聊聊，或输入 / 选择技能" : "试试“记住我每天能复习 20 分钟”" : current ? "继续提问，输入 / 选择技能或智能体" : "普通对话，输入 / 选择技能或智能体"}
+            placeholder={loadFailed ? "本机数据读取失败，请刷新重试。" : !loaded ? "正在载入本机数据…" : skill ? "请输入内容或添加文本附件…" : warm ? online ? "和小暖聊聊，或输入 / 选择技能" : "试试“记住我每天能复习 20 分钟”" : current ? "继续提问，输入 / 选择技能或智能体" : "输入问题，或输入 / 选择技能与智能体"}
             aria-controls={candidates ? "skills" : undefined} aria-autocomplete="list"
             aria-activedescendant={candidates?.length ? "skill-"+skillIndex : undefined}
             onCompositionEnd={e => compose(e.currentTarget.value)}
@@ -776,12 +780,11 @@ function App() {
       </div>
     </main>
     {modal === "attachment" && preview && <AttachmentPanel {...preview} close={close} toggle={toggleFile}/>}
-    {modal === "agent" && <Suspense fallback={<div className="toast" role="status">正在打开小暖面板…</div>}>
+    {warm && modal === "agent" && <Suspense fallback={<div className="toast" role="status">正在打开小暖面板…</div>}>
       <AgentPanel key={sources?.join("/") || brainPage} initial={brainPage} state={agentState} error={agentError} refs={sources}
-        model={modelReady && !offline ? settings.model : "本机离线"} skill={warm?skill?.name:undefined}
-        warm={warm} start={startAgent} resume={resumeAgent} messages={warm?current?.messages:undefined}
-        settings={modelReady && !offline ? settings : undefined} configure={()=>setModal("settings")}
-        discuss={warm && !draft.trim() && !skill && !files.length && !editingMessage ? discussGoal : undefined}
+        model={model} skill={skill?.name} resume={resumeAgent} messages={current?.messages}
+        settings={online ? settings : undefined} configure={()=>setModal("settings")}
+        discuss={!draft.trim() && !skill && !files.length && !editingMessage ? discussGoal : undefined}
         busy={saving || sending} sending={sending} change={updateAgent} reload={reloadAgent} close={close}/>
     </Suspense>}
     {modal === "context" && (warm ? <WarmContextPanel {...prepareRequest()} online={online} close={close} toggle={contextToggle}/> :

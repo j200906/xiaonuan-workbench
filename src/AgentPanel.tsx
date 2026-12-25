@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import { Bookmark, CalendarCheck2, ChevronLeft, ChevronRight, History, MessageCircle, RefreshCw, Settings2, Sparkles, Trash2, X } from "lucide-react"
+import { Bookmark, CalendarCheck2, ChevronLeft, ChevronRight, History, RefreshCw, Settings2, Sparkles, Trash2, X } from "lucide-react"
 import type { AgentAction, AgentState, BrainPage } from "./agent"
 import type { Message, Settings } from "./data"
 import { AgentReview } from "./AgentReview"
@@ -15,8 +15,6 @@ const titles:Record<Page,string> = {
 }
 type Props = {
   initial:BrainPage
-  warm:boolean
-  start:()=>void
   resume?:()=>void
   discuss?:(content:string)=>void
   messages?:Message[]
@@ -42,7 +40,7 @@ function Toggle({label, detail, on, disabled, change}:{
   </button>
 }
 
-export function AgentPanel({initial,warm,start,resume,discuss,messages,settings,configure,sending,state,refs,model,skill,error,busy,change,reload,close}:Props) {
+export function AgentPanel({initial,resume,discuss,messages,settings,configure,sending,state,refs,model,skill,error,busy,change,reload,close}:Props) {
   const [page,setPage] = useState<Page>(refs ? "refs" : initial)
   const [confirm,setConfirm] = useState<string>()
   const [status,setStatus] = useState("")
@@ -128,9 +126,9 @@ export function AgentPanel({initial,warm,start,resume,discuss,messages,settings,
             {resume && <button className="review-link" disabled={busy} onClick={resume}>
               <History/><span>继续上次对话<small>回到最近一次与小暖的聊天</small></span><ChevronRight/>
             </button>}
-            {warm && <button className="review-link" onClick={()=>go("review")}>
+            <button className="review-link" onClick={()=>go("review")}>
               <Sparkles/><span>用模型复盘<small>选择在线摘录，确认后再发给模型</small></span><ChevronRight/>
-            </button>}
+            </button>
             <section>
               <button className="warm-link" aria-label="查看全部记忆" onClick={() => go("memories")}>
                 <Bookmark/>长期记忆 <small>{state.memories.length}</small><span>查看全部<ChevronRight/></span></button>
@@ -146,12 +144,12 @@ export function AgentPanel({initial,warm,start,resume,discuss,messages,settings,
               <Pending {...controls} state={state} list="reminders" compact/>
               {!!state.goals.length && <p>进行中的目标有 {state.goals.length} 个</p>}
             </section>
-            <dl><dt>{warm?"当前模型":"小暖模型"}</dt><dd>{model}</dd>
-              {warm && <><dt>当前技能</dt><dd>{skill ? "/" + skill : "未使用"}</dd></>}</dl>
+            <dl><dt>当前模型</dt><dd>{model}</dd>
+              <dt>当前技能</dt><dd>{skill ? "/" + skill : "未使用"}</dd></dl>
           </div>
         </> :
         page==="review" ? <AgentReview state={state} messages={messages} settings={settings} configure={configure}
-          warm={warm} start={start} sending={sending} {...controls}/> :
+          sending={sending} {...controls}/> :
         page === "options" ? <div className="warm-page">
           <Toggle label="参考已有记忆" detail="开启后，相关记忆会随日常问题或计划任务发给所选模型。切换后，旧消息不再自动带入。"
             on={state.reference} disabled={busy} change={() => apply({type:"option",key:"reference",value:!state.reference},"已更新记忆设置。")}/>
@@ -178,7 +176,6 @@ export function AgentPanel({initial,warm,start,resume,discuss,messages,settings,
       {(failure || status) && <p className="warm-feedback" role={failure ? "alert" : "status"}>{failure || status}</p>}
       {page==="status" && state && <footer>
         <button className="warm-link" onClick={()=>go("options")}><Settings2/>行为设置<span><ChevronRight/></span></button>
-        {!warm && <button className="warm-start" aria-label="开始小暖对话" onClick={start} disabled={busy}><MessageCircle size={17}/>和小暖聊聊</button>}
       </footer>}
     </div>
   </dialog>
