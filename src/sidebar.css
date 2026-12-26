@@ -184,7 +184,9 @@
   .side-rail { padding-block:6px; gap:3px; }
   .side-rail .rail-brand,.side-rail .rail-new { margin-bottom:0; }
   .side-rail button,.side-rail .rail-brand { height:42px; flex-direction:row; }
-  .side-rail button span { display:none; }
+  .side-rail button:not(.rail-agent) span { display:none; }
+  .side-rail .rail-agent { flex-direction:column; gap:1px; }
+  .side-rail .rail-agent .sun { width:18px; height:18px; }
   .side-heading { padding-block:4px; }
   .side-empty { padding-top:16px; }
 }

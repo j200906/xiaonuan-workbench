@@ -14,7 +14,7 @@ async page => {
   const input = tab.getByLabel("输入消息",{exact:true})
   const prefix = "output/playwright/" + (live ? "live-" : "") + "home-"
   const shot = (name,scale="css") => tab.screenshot({path:prefix+name+".png",scale,animations:"disabled"})
-  const sizes = [[1440,900],[1080,720],[1024,768],[768,1024],[760,800],[390,844],[375,667],[320,568],[844,390],[568,320]]
+  const sizes = [[1440,900],[1080,720],[1024,768],[928,889],[768,1024],[760,800],[390,844],[375,667],[320,568],[844,390],[568,320]]
   const specific = ".rail-agent,.warm-tag,.warm-panel,.warm-state,.welcome,.brain-open,.warm-resume"
   async function home() {
     await tab.locator("main > .clock").waitFor()
@@ -45,14 +45,38 @@ async page => {
     check(!await tab.locator(specific).count(),"浏览命令时提前选中了小暖")
     await tab.getByRole("option",{name:/\/小暖/}).click()
     await tab.locator(".warm-tag").waitFor()
-    check(await tab.locator(".side-rail .rail-agent .sun").count()===1,"小暖入口缺失或重复")
-    check((await tab.locator(".side-rail .rail-agent span").innerText()).trim()==="小暖","左侧小暖入口应同时显示名称和图标")
     check(!await tab.locator(".welcome-actions").count(),"欢迎区仍保留了重复的快捷按钮")
     check(!await tab.locator(".warm-state").count(),"输入框上方仍保留了多余的运行状态")
     check(!await tab.locator(".welcome").count(),"没有续接对话时仍显示了多余欢迎区")
     check(!await tab.locator(".clock").count(),"小暖首页保留了时钟")
     check(await tab.locator(".composer").evaluate(form=>form.getBoundingClientRect().bottom<=innerHeight+1 && document.documentElement.scrollWidth<=innerWidth),"小暖输入框未在首屏内")
     check(!/你好，我是小暖|陪你聊聊|小暖在听/.test(await tab.locator("body").innerText()),"小暖出现冗长欢迎语")
+  }
+  async function checkRail(width,height) {
+    // On phones the rail lives inside the drawer. Hidden label text still has innerText.
+    const drawer = width <= 760
+    if (drawer) await button("打开侧边栏").click()
+    const entry = button("小暖智能体")
+    await entry.waitFor()
+    const icon = entry.locator(".sun"), name = entry.getByText("小暖",{exact:true})
+    check(await icon.isVisible() && await name.isVisible(),
+      `${width}×${height} 左侧智能体图标和名称应同时可见`)
+    if (width===844 || width===568) await shot("rail-"+width)
+    if (width===928 || width===390) {
+      await entry.click()
+      const panel = tab.getByRole("dialog",{name:"小暖的面板"})
+      await panel.getByRole("button",{name:"查看全部记忆"}).waitFor()
+      check(await panel.locator(".brain-map button").count()===7,"小暖面板脑区缺失")
+      if (width===928) await shot("panel-"+width)
+      await button("查看全部记忆").click()
+      await panel.getByRole("heading",{name:"记忆管理"}).waitFor()
+      await button("返回智能体状态").click()
+      await button("管理目标与提醒").click()
+      await panel.getByRole("heading",{name:"目标与提醒"}).waitFor()
+      await button("关闭面板").click()
+      await panel.waitFor({state:"hidden"})
+      check(await tab.locator(".warm-tag").isVisible(),"关闭面板后意外退出小暖")
+    } else if (drawer) await button("关闭").click()
   }
   try {
     tab.on("pageerror",error=>errors.push(error.message))
@@ -95,12 +119,8 @@ async page => {
       await home()
       if (width===390) await shot("mobile")
       await choose()
-      if (width===1440 || width===390) await shot("selected-"+width)
-      if (width===390) {
-        await button("打开侧边栏").click()
-        await button("小暖智能体").waitFor()
-        await button("关闭").click()
-      }
+      if (width===1440 || width===928 || width===390) await shot("selected-"+width)
+      await checkRail(width,height)
       await button("退出小暖").click()
       await home()
       if (width===1440) await shot("exit")
@@ -122,7 +142,7 @@ async page => {
     await home()
     check(await input.inputValue()==="普通首页草稿","返回工作台后普通草稿丢失")
     check(!errors.length,errors.join(" | "))
-    return {site:root.origin,viewports:sizes.length+1,wallpaper:true,centered:true,explicitSelection:true,exit:true,oldDraft:true,errors}
+    return {site:root.origin,viewports:sizes.length+1,wallpaper:true,centered:true,explicitSelection:true,rail:true,panel:true,exit:true,oldDraft:true,errors}
   } catch(error) {
     await shot("diagnostic")
     throw Error(String(error)+" "+errors.join(" | "))

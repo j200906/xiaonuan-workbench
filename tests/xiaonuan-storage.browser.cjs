@@ -62,6 +62,7 @@ async page => {
     await tab.getByText("加载失败 · 重试",{exact:true}).click()
     await btn(tab,"查看全部记忆").waitFor()
     await btn(tab,"关闭面板").click()
+    check(!await tab.locator(".warm-state").count(),"重试成功后应收起错误提示")
     check((await send(tab,text)).includes("记住啦"),"失败后重试无效")
     const b=await context.newPage()
     b.setDefaultTimeout(10000)
